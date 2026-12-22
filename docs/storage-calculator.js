@@ -293,44 +293,60 @@ function storageBuildCalculator() {
 
 storageBuildCalculator();
 
-/* System print dialog: printer pairing and driver are handled by the OS. */
+/* Print in the top-level document: embedded iframe printing is unreliable on mobile. */
 function storagePrintLabel(item, mode, start, width, height, count = 1) {
   const end = storageAddHours(start, mode.hours);
-  const old = document.getElementById("storagePrintFrame");
-  if (old) old.remove();
-  const frame = document.createElement("iframe");
-  frame.id = "storagePrintFrame";
-  frame.title = "Предпросмотр этикеток";
-  frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:white";
-  document.body.appendChild(frame);
-  const doc = frame.contentDocument;
+  document.getElementById("storagePrintFrame")?.remove();
+  document.getElementById("storagePrintStyle")?.remove();
+  const style = document.createElement("style");
+  style.id = "storagePrintStyle";
+  style.textContent = `
+    @page { size: ${width}mm ${height}mm; margin: 0; }
+    #storagePrintFrame { position:fixed; inset:0; z-index:2147483647; overflow:auto; background:#fff; color:#111; font-family:Arial,sans-serif; }
+    #storagePrintFrame * { box-sizing:border-box; }
+    #storagePrintFrame .toolbar { padding:16px; background:#f3f4f6; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    #storagePrintFrame button { padding:10px 16px; border:0; border-radius:8px; cursor:pointer; font-size:16px; }
+    #storagePrintFrame #go { background:#b91c1c; color:white; }
+    #storagePrintFrame .label { width:${width}mm; height:${height}mm; padding:1mm; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; break-after:page; page-break-after:always; }
+    #storagePrintFrame .label:last-child { break-after:auto; page-break-after:auto; }
+    #storagePrintFrame .name { font-weight:bold; font-size:9pt; line-height:1; overflow-wrap:anywhere; }
+    #storagePrintFrame .line { font-size:7pt; line-height:1.05; }
+    #storagePrintFrame .end { font-weight:bold; font-size:9pt; }
+    @media screen { #storagePrintFrame .label { margin:12px; border:1px solid #aaa; } }
+    @media print {
+      html, body { margin:0 !important; padding:0 !important; background:white !important; }
+      body.storage-printing > :not(#storagePrintFrame) { display:none !important; }
+      #storagePrintFrame { position:static !important; display:block !important; overflow:visible !important; color:black !important; }
+      #storagePrintFrame .toolbar { display:none !important; }
+      #storagePrintFrame .label { margin:0 !important; border:0 !important; }
+    }
+  `;
+  document.head.appendChild(style);
+  const panel = document.createElement("div");
+  panel.id = "storagePrintFrame";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-label", "Предпросмотр этикеток");
   const label = `<div class="label"><div class="name">${storageSafeText(item.name)}</div>
     <div class="line">Начало: ${storageSafeText(storageFormatDate(start))}</div>
     <div class="line end">До: ${storageSafeText(storageFormatDate(end))}</div></div>`;
-  doc.open();
-  doc.write(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Этикетки</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-  @page { size: ${width}mm ${height}mm; margin:0; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:Arial,sans-serif; color:#000; background:#fff; }
-  .label { width:${width}mm; height:${height}mm; padding:1mm; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; break-after:page; page-break-after:always; }
-  .label:last-child { break-after:auto; page-break-after:auto; }
-  .name { font-weight:bold; font-size:9pt; line-height:1; overflow-wrap:anywhere; }
-  .line { font-size:7pt; line-height:1.05; }
-  .end { font-weight:bold; font-size:9pt; }
-  .toolbar { padding:16px; background:#f3f4f6; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
-  button { padding:10px 16px; border:0; border-radius:8px; cursor:pointer; font-size:16px; }
-  #go { background:#b91c1c; color:white; }
-  @media screen { .label { margin:12px; border:1px solid #aaa; } }
-  @media print { .toolbar { display:none !important; } }
-  </style></head><body><div class="toolbar"><strong>Этикеток: ${count}</strong>
-  <button id="go">Печать</button><button id="close">Закрыть</button></div>
-  ${label.repeat(count)}</body></html>`);
-  doc.close();
-  doc.getElementById("close").onclick = () => frame.remove();
-  doc.getElementById("go").onclick = () => {
-    try { frame.contentWindow.focus(); frame.contentWindow.print(); }
-    catch (e) { doc.getElementById("go").textContent = "Печать недоступна"; }
+  panel.innerHTML = `<div class="toolbar"><strong>Этикеток: ${count}</strong>
+    <button id="go" type="button">Печать</button><button id="close" type="button">Закрыть</button>
+    <span id="printStatus" role="status"></span></div>${label.repeat(count)}`;
+  document.body.appendChild(panel);
+  const close = () => {
+    document.body.classList.remove("storage-printing");
+    panel.remove();
+    style.remove();
+  };
+  panel.querySelector("#close").onclick = close;
+  panel.querySelector("#go").onclick = () => {
+    if (typeof window.print !== "function") {
+      panel.querySelector("#printStatus").textContent = "Печать недоступна в этом браузере.";
+      return;
+    }
+    document.body.classList.add("storage-printing");
+    try { window.print(); }
+    catch (e) { panel.querySelector("#printStatus").textContent = "Не удалось открыть печать. Попробуй обычный браузер."; }
+    finally { document.body.classList.remove("storage-printing"); }
   };
 }
