@@ -175,7 +175,12 @@ function storageModeCard(item, mode, startDate) {
       ${temperingDate ? storageDateRow("Темперирование до", storageFormatDate(temperingDate), "ready") : ""}
       ${readyDate ? storageDateRow("Можно использовать с", storageFormatDate(readyDate), "ready") : ""}
       ${storageDateRow("Годно до", storageFormatDate(endDate), "expire")}
-      <button type="button" class="storage-print" data-mode="${storageSafeText(mode.id)}">Печать этикетки</button>
+      <div class="storage-print-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0">
+      <label style="display:flex;align-items:center;gap:6px;font-size:14px">Этикеток
+        <input class="storage-print-count" type="number" min="1" max="100" step="1" value="1" style="width:64px;padding:8px;border:1px solid #aaa;border-radius:8px">
+      </label>
+      <button type="button" class="storage-print" data-mode="${storageSafeText(mode.id)}" style="background:#b91c1c;color:white;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer">🖨 Печать</button>
+    </div>
 
       <div class="storage-details">
         ${mode.temperingHours ? storageDetail("Выдержка", storageHoursText(mode.temperingHours)) : ""}
@@ -275,7 +280,9 @@ function storageBuildCalculator() {
     const w = document.getElementById("storageLabelWidth");
     const h = document.getElementById("storageLabelHeight");
     if (!mode || !start.value || Number.isNaN(date.getTime()) || !w.reportValidity() || !h.reportValidity()) return;
-    storagePrintLabel(item, mode, date, Number(w.value), Number(h.value));
+    const count = button.parentElement.querySelector(".storage-print-count");
+    if (!count.reportValidity()) return;
+    storagePrintLabel(item, mode, date, Number(w.value), Number(h.value), Number(count.value));
   });
   search.addEventListener("input", () => renderProducts(false));
   product.addEventListener("change", calculateResult);
@@ -286,33 +293,44 @@ function storageBuildCalculator() {
 
 storageBuildCalculator();
 
-/* Browser/OS printing; Bluetooth printer must be available to the OS. */
-function storagePrintLabel(item, mode, start, width, height) {
+/* System print dialog: printer pairing and driver are handled by the OS. */
+function storagePrintLabel(item, mode, start, width, height, count = 1) {
   const end = storageAddHours(start, mode.hours);
   const old = document.getElementById("storagePrintFrame");
   if (old) old.remove();
   const frame = document.createElement("iframe");
   frame.id = "storagePrintFrame";
-  frame.style.cssText = "position:fixed;width:0;height:0;border:0;right:0;bottom:0";
+  frame.title = "Предпросмотр этикеток";
+  frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:white";
   document.body.appendChild(frame);
   const doc = frame.contentDocument;
+  const label = `<div class="label"><div class="name">${storageSafeText(item.name)}</div>
+    <div class="line">Начало: ${storageSafeText(storageFormatDate(start))}</div>
+    <div class="line end">До: ${storageSafeText(storageFormatDate(end))}</div></div>`;
   doc.open();
-  doc.write(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Этикетка</title>
+  doc.write(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Этикетки</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-  @page { size: ${width}mm ${height}mm; margin: 0; }
-  * { box-sizing: border-box; }
-  html,body { margin:0; padding:0; width:${width}mm; height:${height}mm; }
-  body { font-family:Arial,sans-serif; color:#000; background:#fff; }
-  .label { width:100%; height:100%; padding:1mm; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; }
+  @page { size: ${width}mm ${height}mm; margin:0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial,sans-serif; color:#000; background:#fff; }
+  .label { width:${width}mm; height:${height}mm; padding:1mm; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; break-after:page; page-break-after:always; }
+  .label:last-child { break-after:auto; page-break-after:auto; }
   .name { font-weight:bold; font-size:9pt; line-height:1; overflow-wrap:anywhere; }
   .line { font-size:7pt; line-height:1.05; }
   .end { font-weight:bold; font-size:9pt; }
-  </style></head><body><div class="label">
-  <div class="name">${storageSafeText(item.name)}</div>
-  <div class="line">Начало: ${storageSafeText(storageFormatDate(start))}</div>
-  <div class="line end">До: ${storageSafeText(storageFormatDate(end))}</div>
-  </div></body></html>`);
+  .toolbar { padding:16px; background:#f3f4f6; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  button { padding:10px 16px; border:0; border-radius:8px; cursor:pointer; font-size:16px; }
+  #go { background:#b91c1c; color:white; }
+  @media screen { .label { margin:12px; border:1px solid #aaa; } }
+  @media print { .toolbar { display:none !important; } }
+  </style></head><body><div class="toolbar"><strong>Этикеток: ${count}</strong>
+  <button id="go">Печать</button><button id="close">Закрыть</button></div>
+  ${label.repeat(count)}</body></html>`);
   doc.close();
-  frame.contentWindow.focus();
-  frame.contentWindow.print();
+  doc.getElementById("close").onclick = () => frame.remove();
+  doc.getElementById("go").onclick = () => {
+    try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+    catch (e) { doc.getElementById("go").textContent = "Печать недоступна"; }
+  };
 }
