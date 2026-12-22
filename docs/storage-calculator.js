@@ -175,6 +175,7 @@ function storageModeCard(item, mode, startDate) {
       ${temperingDate ? storageDateRow("Темперирование до", storageFormatDate(temperingDate), "ready") : ""}
       ${readyDate ? storageDateRow("Можно использовать с", storageFormatDate(readyDate), "ready") : ""}
       ${storageDateRow("Годно до", storageFormatDate(endDate), "expire")}
+      <button type="button" class="storage-print" data-mode="${storageSafeText(mode.id)}">Печать этикетки</button>
 
       <div class="storage-details">
         ${mode.temperingHours ? storageDetail("Выдержка", storageHoursText(mode.temperingHours)) : ""}
@@ -209,6 +210,7 @@ function storageBuildCalculator() {
             <select id="storageProduct"></select>
             <label>Дата и время старта</label>
             <input id="storageStart" type="datetime-local" />
+            <details><summary>Размер этикетки</summary><label>Ширина (мм) <input id="storageLabelWidth" type="number" min="15" max="100" value="30"></label><label>Высота (мм) <input id="storageLabelHeight" type="number" min="10" max="100" value="20"></label></details>
             <div id="storageResult" class="storage-result"></div>
           </div>
         </article>
@@ -264,6 +266,17 @@ function storageBuildCalculator() {
       </div>
     `;
   }
+  result.addEventListener("click", event => {
+    const button = event.target.closest(".storage-print");
+    if (!button || window.STORAGE_CATALOG_BLOCKED) return;
+    const item = items[Number(product.value)];
+    const mode = item && storageModesForItem(item).find(m => m.id === button.dataset.mode);
+    const date = new Date(start.value);
+    const w = document.getElementById("storageLabelWidth");
+    const h = document.getElementById("storageLabelHeight");
+    if (!mode || !start.value || Number.isNaN(date.getTime()) || !w.reportValidity() || !h.reportValidity()) return;
+    storagePrintLabel(item, mode, date, Number(w.value), Number(h.value));
+  });
   search.addEventListener("input", () => renderProducts(false));
   product.addEventListener("change", calculateResult);
   start.addEventListener("change", calculateResult);
@@ -272,3 +285,34 @@ function storageBuildCalculator() {
 }
 
 storageBuildCalculator();
+
+/* Browser/OS printing; Bluetooth printer must be available to the OS. */
+function storagePrintLabel(item, mode, start, width, height) {
+  const end = storageAddHours(start, mode.hours);
+  const old = document.getElementById("storagePrintFrame");
+  if (old) old.remove();
+  const frame = document.createElement("iframe");
+  frame.id = "storagePrintFrame";
+  frame.style.cssText = "position:fixed;width:0;height:0;border:0;right:0;bottom:0";
+  document.body.appendChild(frame);
+  const doc = frame.contentDocument;
+  doc.open();
+  doc.write(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Этикетка</title>
+  <style>
+  @page { size: ${width}mm ${height}mm; margin: 0; }
+  * { box-sizing: border-box; }
+  html,body { margin:0; padding:0; width:${width}mm; height:${height}mm; }
+  body { font-family:Arial,sans-serif; color:#000; background:#fff; }
+  .label { width:100%; height:100%; padding:1mm; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; }
+  .name { font-weight:bold; font-size:9pt; line-height:1; overflow-wrap:anywhere; }
+  .line { font-size:7pt; line-height:1.05; }
+  .end { font-weight:bold; font-size:9pt; }
+  </style></head><body><div class="label">
+  <div class="name">${storageSafeText(item.name)}</div>
+  <div class="line">Начало: ${storageSafeText(storageFormatDate(start))}</div>
+  <div class="line end">До: ${storageSafeText(storageFormatDate(end))}</div>
+  </div></body></html>`);
+  doc.close();
+  frame.contentWindow.focus();
+  frame.contentWindow.print();
+}
