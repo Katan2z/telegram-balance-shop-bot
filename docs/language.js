@@ -1,186 +1,187 @@
 (() => {
-  const words = new Map(`Главная|Home|Асосӣ
-Магазин|Shop|Мағоза
-Мои|My|Холҳои
-Выберите начало и конец|Select start and end times|Вақти оғоз ва анҷомро интихоб кунед
-Не выбрано|Not selected|Интихоб нашудааст
-Возможности|Availability|Вақти дастрас
-Временные возможности|Availability|Вақти дастрас
-Сохранить настройки|Save settings|Сабти танзимот
-Перенести возможности|Copy availability|Нусхабардории вақти дастрас
-Открыть сотрудникам|Allow submissions|Иҷозати воридкунӣ
-Закрыть сотрудникам|Close submissions|Қатъи воридкунӣ
-Выйти|Sign out|Баромадан
-Не спрашивать логин и пароль при следующем входе|Stay signed in on this device|Дафъаи дигар ворид кардани ном ва рамз лозим нест
-Доступ выдаёт суперадминистратор|Contact the super admin for access|Дастрасиро сармаъмур медиҳад
-ЗАЩИЩЁННЫЙ ВХОД|SECURE SIGN-IN|ВОРИДШАВИИ БЕХАТАР
-Управление ресторанами в одном месте|Manage your restaurants in one place|Идоракунии тарабхонаҳо дар як ҷо
-В работе|In progress|Дар иҷро
-Завершённые|Completed|Анҷомёфта
-Все задачи|All tasks|Ҳамаи вазифаҳо
-Новая задача|New task|Вазифаи нав
-Новое уведомление|New notification|Огоҳиномаи нав
-Активные|Active|Фаъол
-Отключённые|Disabled|Хомӯшшуда
-Все уведомления|All notifications|Ҳамаи огоҳиномаҳо
-Спасибки|Kudos|Сипос
-спасибок|kudos|холи сипос
-Баланс|Balance|Бақия
-Монетки|Coins|Тангаҳо
-монеток|coins|танга
-скорость|speed|суръат
-качество|quality|сифат
-команда|team|даста
-Моя статистика|My stats|Омори ман
-Герой месяца|Employee of the month|Корманди беҳтарини моҳ
-Лучшие КЛОКР|Top KLOKR scores|Натиҷаҳои беҳтарини КЛОКР
-Топ-3|Top 3|Се нафари беҳтарин
-Мой профиль|My profile|Профили ман
-Личные данные|Personal details|Маълумоти шахсӣ
-Расписание|Schedule|Ҷадвали кор
-Смены и возможности|Shifts and availability|Бастҳо ва вақти дастрас
-Жалобы и предложения|Feedback|Шикояту пешниҳодҳо
-Написать менеджерам|Contact managers|Ба менеҷерон нависед
-Сотрудники|Staff|Кормандон
-Профили и коды|Profiles and codes|Профилҳо ва рамзҳо
-Рейтинг|Leaderboard|Рейтинг
-Топ месяца|Monthly ranking|Рейтинги моҳ
-Мои КЛОКР|My KLOKR scores|Натиҷаҳои КЛОКР-и ман
-История проверок|Assessment history|Таърихи санҷишҳо
-Сроки|Shelf life|Муҳлати нигоҳдорӣ
-Калькулятор хранения|Shelf life calculator|Ҳисоби муҳлати нигоҳдорӣ
-Закрытие|Closing|Анҷоми баст
-Чек-лист смены|Shift checklist|Рӯйхати санҷиши баст
-Инструктор|Trainer|Омӯзгор
-КЛОКР сотрудников|Staff assessments|Арзёбии кормандон
-Задачи|Tasks|Вазифаҳо
-Админские задачи|Admin tasks|Вазифаҳои маъмур
-Админка|Admin|Идоракунӣ
-Спасибки и монетки|Kudos and coins|Сипос ва тангаҳо
-Менеджеры|Managers|Менеҷерон
-Права доступа|Permissions|Ҳуқуқи дастрасӣ
-Загрузка...|Loading…|Бор шуда истодааст…
-Регистрация|Registration|Бақайдгирӣ
-Введи код от менеджера и своё полное ФИО. После этого профиль закрепится за твоим Telegram.|Enter your invitation code and full name to link your profile to Telegram.|Рамзи додаи менеҷер ва ному насаби пурраи худро ворид кунед. Профил ба ҳисоби Telegram-и шумо пайваст мешавад.
-Код приглашения|Invitation code|Рамзи даъват
-Фамилия Имя Отчество|Full name|Насаб, ном ва номи падар
-Зарегистрироваться|Register|Сабти ном
-Введи код приглашения.|Enter your invitation code.|Рамзи даъватро ворид кунед.
-Введи ФИО полностью: фамилия и имя минимум.|Enter at least your first and last name.|Ҳадди ақал ном ва насабро ворид кунед.
-Код не найден, уже использован или Telegram привязан к другому профилю.|The code is invalid or used, or your Telegram account is already linked.|Рамз ёфт нашуд ё истифода шудааст, ё ҳисоби Telegram-и шумо аллакай ба профили дигар пайваст аст.
-Место|Rank|Ҷой
-в рейтинге|on the leaderboard|дар рейтинг
-за этот месяц|this month|дар ин моҳ
-для магазина|to spend in the shop|барои харид
-Курс|Exchange rate|Қурби мубодила
-монетки сверху|bonus coins|тангаҳои иловагӣ
-Покупки|Purchases|Харидҳо
-Часы|Hours|Соатҳо
-Отработано:|Hours worked|Соатҳои корӣ
-Последнее обновление:|Last updated|Навсозии охирин
-Покупок пока нет.|No purchases yet.|Ҳоло харид надоред.
-Проверок пока нет.|No assessments yet.|Ҳоло санҷиш нест.
-Табель ещё не загружен.|Timesheet not uploaded yet.|Табели корӣ ҳанӯз бор нашудааст.
-Сан справка|Medical certificate|Маълумотномаи тиббӣ
-Бланк ПВВ|PVV form|Варақаи ПВВ
-Табель|Timesheet|Табели корӣ
-Профиль|Profile|Профил
-Обновить|Refresh|Навсозӣ
-Сохранить|Save|Сабт кардан
-Отмена|Cancel|Бекор кардан
-Закрыть|Close|Пӯшидан
-Открыть|Open|Кушодан
-Удалить|Delete|Нест кардан
-Изменить|Edit|Тағйир додан
-Править|Edit|Таҳрир
-Очистить|Clear|Тоза кардан
-Неделя|Week|Ҳафта
-Следующая неделя|Next week|Ҳафтаи оянда
-Возможности сотрудников и итоговое расписание по неделям.|Staff availability and weekly schedules.|Вақти дастраси кормандон ва ҷадвали ҳарҳафтаинаи кор.
-Работаю|Available|Кор карда метавонам
-ФТ|Any shift|Ҳар баст
-Выходной|Day off|Рӯзи истироҳат
-С|From|Аз
-До|To|То
-ПН|Mon|Дш
-ВТ|Tue|Сш
-СР|Wed|Чш
-ЧТ|Thu|Пш
-ПТ|Fri|Ҷм
-СБ|Sat|Шб
-ВС|Sun|Яш
-Комментарий|Comment|Шарҳ
-Комментарий к возможностям|Notes about your availability|Шарҳ дар бораи вақти дастрас
-Сохранить возможности|Save availability|Сабти вақти дастрас
-Возможности сохранены.|Availability saved.|Вақти дастрас сабт шуд.
-Сохраняем возможности...|Saving availability…|Вақти дастрас сабт мешавад…
-Постоянный тип:|Usual shift pattern|Навъи доимии баст
-Настройки расписания|Schedule settings|Танзимоти ҷадвал
-Сохранить всё|Save all|Ҳамаро сабт кардан
-Опубликовать|Publish|Нашр кардан
-Скачать Excel|Download Excel|Боргирии Excel
-Напишите, что в боте неудобно или что стоит добавить.|Tell us what’s hard to use or what you’d like us to add.|Нависед, ки дар бот чӣ ноқулай аст ё чӣ илова кардан лозим аст.
-Тип обращения|Feedback type|Навъи муроҷиат
-Предложение|Suggestion|Пешниҳод
-Жалоба|Complaint|Шикоят
-Ошибка в боте|Report a bug|Хатои бот
-Опишите всё своими словами|Describe it in your own words|Бо суханони худ шарҳ диҳед
-Отправить менеджерам|Send to managers|Ба менеҷерон фиристодан
-Все обращения|All feedback|Ҳамаи муроҷиатҳо
-Поиск продукта|Find a product|Ҷустуҷӯи маҳсулот
-Продукт|Product|Маҳсулот
-Дата и время старта|Start date and time|Сана ва вақти оғоз
-Размер этикетки|Label size|Андозаи тамға
-Ширина (мм)|Width (mm)|Бар (мм)
-Высота (мм)|Height (mm)|Баландӣ (мм)
-Этикеток|Labels|Шумораи тамғаҳо
-Печать|Print|Чоп
-Поделиться этикеткой|Share label|Фиристодани тамға
-Скачать PNG|Download PNG|Боргирии PNG
-Старт|Start|Оғоз
-Годно до|Use by|Муҳлати истифода то
-Можно использовать с|Ready to use from|Аз ин вақт истифода баред
-Выбери награду|Choose a reward|Мукофотро интихоб кунед
-Твой баланс|Your balance|Бақияи шумо
-Активные чеки|Active receipts|Чекҳои фаъол
-Активных чеков нет|No active receipts|Чеки фаъол нест
-Покажи этот чек менеджеру.|Show this receipt to a manager.|Ин чекро ба менеҷер нишон диҳед.
-Подтвердить выдачу|Confirm handover|Супориданро тасдиқ кунед
-Купить|Buy|Харидан
-Сотрудник|Employee|Корманд
-Сумма|Amount|Миқдор
-Начислить|Credit|Илова кардан
-Списать|Deduct|Кам кардан
-Обзор|Overview|Шарҳи умумӣ
-Рестораны|Restaurants|Тарабхонаҳо
-Балансы|Balances|Бақияҳо
-Составить расписание|Build schedule|Тартиб додани ҷадвал
-Документы|Documents|Ҳуҷҷатҳо
-Уведомления|Notifications|Огоҳиномаҳо
-Доступы|Access|Дастрасӣ
-Настройки|Settings|Танзимот
-Помощь|Help|Кумак
-Вход в панель BK8|Sign in to BK8|Воридшавӣ ба BK8
-Логин|Username|Номи корбар
-Пароль|Password|Рамз
-Ваш логин|Your username|Номи корбарии шумо
-Ваш пароль|Your password|Рамзи шумо
-Показать|Show|Нишон додан
-Запомнить это устройство|Remember this device|Ин дастгоҳро дар хотир нигоҳ доред
-Войти в панель|Sign in|Ворид шудан
-Войдите под своей учётной записью.|Sign in with your account.|Бо ҳисоби худ ворид шавед.
-Сохранить черновик|Save draft|Сабти пешнавис
-Составить|Plan|Тартиб додан
-Готовое расписание|Schedule|Ҷадвали омода
-Скачать и опубликовать|Download and publish|Боргирӣ ва нашр
-Составить расписание автоматически|Generate schedule|Тартиби худкори ҷадвал
-Настройки ресторана|Restaurant settings|Танзимоти тарабхона
-Обновить возможности|Refresh availability|Навсозии вақти дастрас
-Отменить расчёт|Cancel calculation|Бекор кардани ҳисоб`.split('\n').map(row=>{const [ru,en,tg]=row.split('|');return [ru,{ru,en,tg}];}));
+  const words = new Map(`Главная|Home|Baş sahypa
+Магазин|Shop|Dükan
+Мои|My|Meniň
+Выберите начало и конец|Select start and end times|Başlanýan we gutarýan wagty saýlaň
+Не выбрано|Not selected|Saýlanmady
+Возможности|Availability|Işläp biljek wagtlar
+Временные возможности|Availability|Işläp biljek wagtlar
+Сохранить настройки|Save settings|Sazlamalary ýatda sakla
+Перенести возможности|Copy availability|Işläp boljak wagtlary göçür
+Открыть сотрудникам|Allow submissions|Wagt girizmäge rugsat ber
+Закрыть сотрудникам|Close submissions|Wagt girizmegi ýap
+Выйти|Sign out|Çyk
+Не спрашивать логин и пароль при следующем входе|Stay signed in on this device|Bu enjamda hasabymdan çykma
+Доступ выдаёт суперадминистратор|Contact the super admin for access|Giriş rugsadyny baş administrator berýär
+ЗАЩИЩЁННЫЙ ВХОД|SECURE SIGN-IN|HOWPSUZ GIRIŞ
+Управление ресторанами в одном месте|Manage your restaurants in one place|Restoranlaryňyzy bir ýerden dolandyryň
+В работе|In progress|Ýerine ýetirilýär
+Завершённые|Completed|Tamamlananlar
+Все задачи|All tasks|Ähli ýumuşlar
+Новая задача|New task|Täze ýumuş
+Новое уведомление|New notification|Täze bildiriş
+Активные|Active|Işjeňler
+Отключённые|Disabled|Öçürilenler
+Все уведомления|All notifications|Ähli bildirişler
+Спасибки|Kudos|Sagbolsunlar
+спасибок|kudos|sagbolsun
+Баланс|Balance|Galyndy
+Монетки|Coins|Teňňeler
+монеток|coins|teňňe
+скорость|speed|tizlik
+качество|quality|hil
+команда|team|topar
+Моя статистика|My stats|Görkezijilerim
+Герой месяца|Employee of the month|Aýyň iň gowy işgäri
+Лучшие КЛОКР|Top KLOKR scores|Iň gowy KLOKR netijeleri
+Топ-3|Top 3|Iň gowy üçlük
+Мой профиль|My profile|Profilim
+Личные данные|Personal details|Şahsy maglumatlar
+Расписание|Schedule|Iş tertibi
+Смены и возможности|Shifts and availability|Nobatlar we işläp biljek wagtlar
+Жалобы и предложения|Feedback|Şikaýatlar we teklipler
+Написать менеджерам|Contact managers|Menejerlere ýaz
+Сотрудники|Staff|Işgärler
+Профили и коды|Profiles and codes|Profiller we kodlar
+Рейтинг|Leaderboard|Reýting
+Топ месяца|Monthly ranking|Aýlyk reýting
+Мои КЛОКР|My KLOKR scores|KLOKR netijelerim
+История проверок|Assessment history|Barlaglaryň taryhy
+Сроки|Shelf life|Saklanyş möhleti
+Калькулятор хранения|Shelf life calculator|Saklanyş möhletini hasaplamak
+Закрытие|Closing|Nobaty tamamlamak
+Чек-лист смены|Shift checklist|Nobatyň barlag sanawy
+Инструктор|Trainer|Tälimçi
+КЛОКР сотрудников|Staff assessments|Işgärleriň KLOKR netijeleri
+Задачи|Tasks|Ýumuşlar
+Админские задачи|Admin tasks|Administratoryň ýumuşlary
+Админка|Admin|Dolandyryş
+Спасибки и монетки|Kudos and coins|Sagbolsunlar we teňňeler
+Менеджеры|Managers|Menejerler
+Права доступа|Permissions|Giriş hukuklary
+Загрузка...|Loading…|Ýüklenýär…
+Регистрация|Registration|Hasaba alyş
+Введи код от менеджера и своё полное ФИО. После этого профиль закрепится за твоим Telegram.|Enter your invitation code and full name to link your profile to Telegram.|Profiliňizi Telegram hasabyňyza baglamak üçin menejeriň beren koduny we doly adyňyzy giriziň.
+Код приглашения|Invitation code|Çakylyk kody
+Фамилия Имя Отчество|Full name|Familiýaňyz, adyňyz we ataňyzyň ady
+Зарегистрироваться|Register|Hasaba dur
+Введи код приглашения.|Enter your invitation code.|Çakylyk koduny giriziň.
+Введи ФИО полностью: фамилия и имя минимум.|Enter at least your first and last name.|Iň bolmanda adyňyzy we familiýaňyzy giriziň.
+Код не найден, уже использован или Telegram привязан к другому профилю.|The code is invalid or used, or your Telegram account is already linked.|Kod nädogry ýa-da öň ulanylan. Telegram hasabyňyz başga profile baglanan hem bolup biler.
+Место|Rank|Orun
+в рейтинге|on the leaderboard|reýtingde
+за этот месяц|this month|şu aý
+для магазина|to spend in the shop|dükanda ulanmak üçin
+Курс|Exchange rate|Çalyşma hümmeti
+монетки сверху|bonus coins|goşmaça teňňeler
+Покупки|Purchases|Satyn alanlarym
+Часы|Hours|Sagatlar
+Отработано:|Hours worked|Işlenen sagatlar:
+Последнее обновление:|Last updated|Soňky täzelenme:
+Покупок пока нет.|No purchases yet.|Entek hiç zat satyn almadyňyz.
+Проверок пока нет.|No assessments yet.|Entek barlag ýok.
+Табель ещё не загружен.|Timesheet not uploaded yet.|Iş wagtynyň tabeli entek ýüklenmedi.
+Сан справка|Medical certificate|Lukmançylyk kepilnamasy
+Бланк ПВВ|PVV form|PVV blankasy
+Табель|Timesheet|Iş wagtynyň tabeli
+Профиль|Profile|Profil
+Обновить|Refresh|Täzele
+Сохранить|Save|Ýatda sakla
+Отмена|Cancel|Ýatyr
+Закрыть|Close|Ýap
+Открыть|Open|Aç
+Удалить|Delete|Poz
+Изменить|Edit|Üýtget
+Править|Edit|Üýtget
+Очистить|Clear|Arassala
+Неделя|Week|Hepde
+Следующая неделя|Next week|Indiki hepde
+Возможности сотрудников и итоговое расписание по неделям.|Staff availability and weekly schedules.|Işgärleriň işläp biljek wagtlary we hepdäniň iş tertibi.
+Работаю|Available|Işläp bilýärin
+ФТ|Any shift|Islendik nobat
+Выходной|Day off|Dynç güni
+С|From|Başlangyjy
+До|To|Soňy
+ПН|Mon|Duş
+ВТ|Tue|Siş
+СР|Wed|Çar
+ЧТ|Thu|Pen
+ПТ|Fri|Jum
+СБ|Sat|Şen
+ВС|Sun|Ýek
+Комментарий|Comment|Bellik
+Комментарий к возможностям|Notes about your availability|Işläp biljek wagtlaryňyz barada bellik
+Сохранить возможности|Save availability|Wagtlary ýatda sakla
+Возможности сохранены.|Availability saved.|Wagtlar ýatda saklandy.
+Сохраняем возможности...|Saving availability…|Wagtlar ýatda saklanýar…
+Постоянный тип:|Usual shift pattern|Adaty nobat:
+Настройки расписания|Schedule settings|Iş tertibiniň sazlamalary
+Сохранить всё|Save all|Ählisini ýatda sakla
+Опубликовать|Publish|Ýaýrat
+Скачать Excel|Download Excel|Excel faýlyny göçürip al
+Напишите, что в боте неудобно или что стоит добавить.|Tell us what’s hard to use or what you’d like us to add.|Botda näme ulanmak kyn ýa-da näme goşulmagyny isleýärsiňiz? Bize ýazyň.
+Тип обращения|Feedback type|Ýüzlenmäniň görnüşi
+Предложение|Suggestion|Teklip
+Жалоба|Complaint|Şikaýat
+Ошибка в боте|Report a bug|Botdaky ýalňyşlyk
+Опишите всё своими словами|Describe it in your own words|Öz sözleriňiz bilen düşündiriň
+Отправить менеджерам|Send to managers|Menejerlere iber
+Все обращения|All feedback|Ähli ýüzlenmeler
+Поиск продукта|Find a product|Önüm gözle
+Продукт|Product|Önüm
+Дата и время старта|Start date and time|Başlanýan senesi we wagty
+Размер этикетки|Label size|Etiketkanyň ölçegi
+Ширина (мм)|Width (mm)|Ini (mm)
+Высота (мм)|Height (mm)|Beýikligi (mm)
+Этикеток|Labels|Etiketkalaryň sany
+Печать|Print|Çap et
+Поделиться этикеткой|Share label|Etiketkany paýlaş
+Скачать PNG|Download PNG|PNG faýlyny göçürip al
+Старт|Start|Başlangyjy
+Годно до|Use by|Ulanyş möhletiniň soňy
+Можно использовать с|Ready to use from|Ulanyp boljak wagty
+Выбери награду|Choose a reward|Baýrak saýlaň
+Твой баланс|Your balance|Galyndyňyz
+Активные чеки|Active receipts|Işjeň çekler
+Активных чеков нет|No active receipts|Işjeň çek ýok
+Покажи этот чек менеджеру.|Show this receipt to a manager.|Bu çegi menejere görkeziň.
+Подтвердить выдачу|Confirm handover|Gowşurylandygyny tassykla
+Купить|Buy|Satyn al
+Сотрудник|Employee|Işgär
+Сумма|Amount|Mukdar
+Начислить|Credit|Goş
+Списать|Deduct|Aýyr
+Обзор|Overview|Umumy maglumat
+Рестораны|Restaurants|Restoranlar
+Балансы|Balances|Galyndylar
+Составить расписание|Build schedule|Iş tertibini düz
+Документы|Documents|Resminamalar
+Уведомления|Notifications|Bildirişler
+Доступы|Access|Giriş hukuklary
+Настройки|Settings|Sazlamalar
+Помощь|Help|Kömek
+Вход в панель BK8|Sign in to BK8|BK8 ulgamyna giriş
+Логин|Username|Ulanyjy ady
+Пароль|Password|Açar söz
+Ваш логин|Your username|Ulanyjy adyňyz
+Ваш пароль|Your password|Açar sözüňiz
+Показать|Show|Görkez
+Запомнить это устройство|Remember this device|Bu enjamy ýatda sakla
+Войти в панель|Sign in|Gir
+Войдите под своей учётной записью.|Sign in with your account.|Hasabyňyz bilen giriň.
+Сохранить черновик|Save draft|Garalamany ýatda sakla
+Составить|Plan|Meýilleşdir
+Готовое расписание|Schedule|Taýýar iş tertibi
+Скачать и опубликовать|Download and publish|Göçürip al we ýaýrat
+Составить расписание автоматически|Generate schedule|Iş tertibini awtomatik düz
+Настройки ресторана|Restaurant settings|Restoranyň sazlamalary
+Обновить возможности|Refresh availability|Işläp boljak wagtlary täzele
+Отменить расчёт|Cancel calculation|Hasaplamany ýatyr`.split('\n').map(row=>{const [ru,en,tk]=row.split('|');return [ru,{ru,en,tk}];}));
   const key='bk8.language';
   let lang='ru';
   try {lang=localStorage.getItem(key)||lang;} catch {}
-  if(!['ru','en','tg'].includes(lang))lang='ru';
+  if(lang==='tg'){lang='tk';try{localStorage.setItem(key,lang);}catch{}}
+  if(!['ru','en','tk'].includes(lang))lang='ru';
   function translate(text) {
     const m=text.match(/^(\s*[^\p{L}\p{N}]*?)([А-Яа-яЁё].*?)(\s*)$/u);
     return m&&words.has(m[2])?m[1]+words.get(m[2])[lang]+m[3]:text;
@@ -210,8 +211,8 @@
     if(!parent||parent.querySelector('.bk8-lang'))return;
     const select=document.createElement('select');
     select.className='bk8-lang';
-    select.setAttribute('aria-label','Язык / Language / Забон');
-    select.innerHTML='<option value="ru">Русский</option><option value="en">English</option><option value="tg">Тоҷикӣ</option>';
+    select.setAttribute('aria-label','Язык / Language / Dil');
+    select.innerHTML='<option value="ru">Русский</option><option value="en">English</option><option value="tk">Türkmençe</option>';
     select.value=lang;
     select.onchange=()=>{
       lang=select.value;
