@@ -187,7 +187,7 @@
   }
   const sources=new WeakMap();
   function update(node,attr) {
-    const value=attr?node.getAttribute(attr):node.data;
+    const value=attr==='text'?node.data:node.getAttribute(attr);
     if(!value)return;
     const cache=sources.get(node)||{};
     const original=cache[attr]?.output===value?cache[attr].original:value;
@@ -195,7 +195,7 @@
     if(output===original&&!words.has(original.trim())&&!cache[attr])return;
     cache[attr]={original,output};sources.set(node,cache);
     if(output!==value) {
-      if(attr)node.setAttribute(attr,output);
+      if(attr!=='text')node.setAttribute(attr,output);
       else node.data=output;
     }
   }
