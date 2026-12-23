@@ -293,6 +293,18 @@ function storageBuildCalculator() {
 
 storageBuildCalculator();
 
+function storageRp215Job(canvas, count) {
+  if (canvas.width !== 240 || canvas.height !== 160 || !Number.isInteger(count) || count < 1 || count > 100)
+    throw new Error("Для RP215 выберите 30 × 20 мм и от 1 до 100 копий.");
+  const pixels = canvas.getContext("2d").getImageData(0, 0, 240, 160).data;
+  const raster = new Uint8Array(30 * 160).fill(255);
+  for (let i = 0; i < 240 * 160; i++) {
+    if (pixels[i * 4] < 160) raster[i >> 3] &= ~(128 >> (i & 7));
+  }
+  const header = "SIZE 30 mm,20 mm\r\nCLS\r\nBITMAP 0,0,30,160,0,";
+  return "rawbt:base64," + btoa(header + String.fromCharCode(...raster) + "\r\nPRINT 1," + count + "\r\n");
+}
+
 function storageLabelImage(name, start, end, width, height) {
   const canvas = document.createElement("canvas");
   canvas.width = width * 8;
@@ -373,6 +385,16 @@ function storagePrintLabel(item, mode, start, width, height, count = 1) {
   const status = panel.querySelector("#printStatus");
   try {
     const canvas = storageLabelImage(item.name, start, end, width, height);
+    if (/Android/i.test(navigator.userAgent) && width === 30 && height === 20) {
+      const print = document.createElement("button");
+      print.type = "button";
+      print.textContent = "Bluetooth · RP215 × " + count;
+      share.before(print);
+      print.onclick = () => {
+        status.textContent = "Если RawBT не открылся, откройте калькулятор в Chrome или передайте PNG. Перед повтором проверьте очередь.";
+        window.location.href = storageRp215Job(canvas, count);
+      };
+    }
     canvas.toBlob(blob => {
       if (!panel.isConnected) return;
       if (!blob) { status.textContent = "Не удалось создать PNG."; return; }
