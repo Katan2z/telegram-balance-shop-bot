@@ -67,7 +67,7 @@
     const expiring = medical.filter(row => [row.sanitary_certificate_expires_on, row.sanitary_minimum_expires_on, row.fluorography_expires_on]
       .some(value => value && new Date(value) >= now && new Date(value) <= soon)).length;
     const openTasks = tasks.filter(item => !item.completed).length;
-    if (document.querySelector("#crumb")?.textContent !== "Обзор") return;
+    if (!nav.querySelector('[data-page="overview"].active')) return;
     const stats = document.querySelectorAll(".stats .stat");
     if (stats[1]) { stats[1].querySelector('strong').textContent = '—'; stats[1].querySelector('.trend').textContent = 'Откройте раздел расписания'; }
     if (stats[0]) { stats[0].querySelector("strong").textContent = profiles.length; stats[0].querySelector(".trend").textContent = `${active.length} активны`; }

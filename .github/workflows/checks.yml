@@ -23,6 +23,7 @@ jobs:
       - run: node tests/navigation_observer.cjs
       - run: node tests/admin_session.cjs
       - run: node tests/press_feedback.cjs
+      - run: node tests/language.cjs
       - run: node tests/admin_writes.cjs
       - run: node tests/storage_catalog_client.cjs
       - run: node tests/planner_engine.cjs
