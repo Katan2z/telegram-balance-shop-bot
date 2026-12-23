@@ -293,6 +293,38 @@ function storageBuildCalculator() {
 
 storageBuildCalculator();
 
+function storageLabelImage(name, start, end, width, height) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width * 8;
+  canvas.height = height * 8;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "black";
+  ctx.textBaseline = "top";
+  const usable = canvas.width - 12;
+  const dates = ["Начало: " + storageFormatDate(start), "До: " + storageFormatDate(end)];
+  for (let size = Math.min(42, Math.floor(canvas.height / 4)); size >= 12; size--) {
+    ctx.font = "bold " + size + "px Arial";
+    if (dates.some(line => ctx.measureText(line).width > usable)) continue;
+    const lines = [];
+    let line = "";
+    for (const char of String(name).trim().replace(/\s+/g, " ")) {
+      if (ctx.measureText(line + char).width > usable) {
+        lines.push(line.trim());
+        line = "";
+      }
+      line += char;
+    }
+    lines.push(line.trim(), ...dates);
+    const step = Math.floor((canvas.height - 12) / lines.length);
+    if (step < size * 1.18) continue;
+    lines.forEach((value, i) => ctx.fillText(value, 6, 6 + i * step));
+    return canvas;
+  }
+  throw new Error("Текст не помещается. Увеличьте размер этикетки.");
+}
+
 /* Print in the top-level document: embedded iframe printing is unreliable on mobile. */
 function storagePrintLabel(item, mode, start, width, height, count = 1) {
   const end = storageAddHours(start, mode.hours);
@@ -331,9 +363,33 @@ function storagePrintLabel(item, mode, start, width, height, count = 1) {
     <div class="line end">До: ${storageSafeText(storageFormatDate(end))}</div></div>`;
   panel.innerHTML = `<div class="toolbar"><strong>Этикеток: ${count}</strong>
     <button id="go" type="button">Печать</button><button id="close" type="button">Закрыть</button>
+    <button id="labelShare" type="button" disabled>Поделиться этикеткой</button>
+    <a id="labelDownload" hidden download="BK8.png">Скачать PNG</a>
+    <small>Для Bluetooth откройте PNG в приложении принтера. Размер ${width} × ${height} мм, копий в приложении укажите ${count}.</small>
     <span id="printStatus" role="status"></span></div>${label.repeat(count)}`;
   document.body.appendChild(panel);
+  const share = panel.querySelector("#labelShare");
+  const download = panel.querySelector("#labelDownload");
+  const status = panel.querySelector("#printStatus");
+  try {
+    const canvas = storageLabelImage(item.name, start, end, width, height);
+    canvas.toBlob(blob => {
+      if (!panel.isConnected) return;
+      if (!blob) { status.textContent = "Не удалось создать PNG."; return; }
+      download.href = URL.createObjectURL(blob);
+      download.hidden = false;
+      if (!navigator.share || !navigator.canShare || typeof File === "undefined") { share.hidden = true; return; }
+      const data = {files: [new File([blob], "BK8.png", {type:"image/png"})]};
+      if (!navigator.canShare(data)) { share.hidden = true; return; }
+      share.disabled = false;
+      share.onclick = async () => {
+        try { await navigator.share(data); }
+        catch (error) { if (error.name !== "AbortError") status.textContent = "Скачайте PNG и откройте его в приложении принтера."; }
+      };
+    }, "image/png");
+  } catch (error) { status.textContent = error.message; }
   const close = () => {
+    if (download.href) URL.revokeObjectURL(download.href);
     document.body.classList.remove("storage-printing");
     panel.remove();
     style.remove();
