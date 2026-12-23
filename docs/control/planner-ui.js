@@ -19,7 +19,7 @@
     if(!state.employees.length)problems.push('Сотрудники не загружены. Нажмите «Обновить из бота».');
     if(!c.reviewed)problems.push('Один раз подтвердите часы работы в настройках ресторана.');
     if(!(Number(c.spmh)>0))problems.push('В настройках ресторана укажите цель по выручке на человеко-час.');
-    const missing=state.employees.filter(e=>!c.skills[e.employee_profile_id]?.roles?.length);
+    const missing=state.employees.filter(e=>P.DAYS.some(day=>Number.isFinite(P.availability(e,day,c).start))&&!c.skills[e.employee_profile_id]?.roles?.length);
     if(missing.length)problems.push('Выберите навыки кнопками «Универсал», «Кухня» или «Касса»: '+missing.map(e=>e.employee_name).join(', ')+'.');
     return problems;
   }
@@ -169,7 +169,7 @@
     root.querySelectorAll('details[data-section]').forEach(element=>state.openSections[element.dataset.section]=element.open);
     root.innerHTML=`<div class="planner-header"><div><h1>Расписание</h1><p>${escape(c.address)}${state.preview?' · ОБРАЗЕЦ, не настоящие сотрудники':state.readOnly?' · Реальные возможности, тест без сохранения':''}</p></div><label>Неделя с <input type="date" id="plannerWeek" value="${state.week}"></label></div>
       <nav class="planner-tabs planner-steps">${[['simple','Составить'],['shifts','Готовое расписание'],['review','Скачать и опубликовать']].map(([id,label])=>`<button data-view="${id}" aria-pressed="${state.view===id}">${label}</button>`).join('')}</nav>
-      ${state.view==='simple'?'':`<div class="planner-toolbar"><button data-view="simple">Назад к составлению</button><button data-view="settings">Настройки ресторана</button><span class="planner-toolbar-spacer"></span><button data-action="save">Сохранить черновик</button><button data-action="export">Скачать Excel</button><details class="planner-more" data-section="more"><summary>Ещё</summary><button data-view="coverage">Проверить нагрузку по часам</button><button data-action="refresh">Обновить возможности</button><button data-action="cancel">Отменить расчёт</button></details></div>`}
+      ${state.view==='simple'?'<div class="planner-toolbar"><button data-view="settings">Настройки ресторана</button><button data-action="refresh">Обновить возможности</button><button data-action="save">Сохранить черновик</button><button data-action="cancel">Отменить расчёт</button></div>':`<div class="planner-toolbar"><button data-view="simple">Назад к составлению</button><button data-view="settings">Настройки ресторана</button><span class="planner-toolbar-spacer"></span><button data-action="save">Сохранить черновик</button><button data-action="export">Скачать Excel</button><details class="planner-more" data-section="more"><summary>Ещё</summary><button data-view="coverage">Проверить нагрузку по часам</button><button data-action="refresh">Обновить возможности</button><button data-action="cancel">Отменить расчёт</button></details></div>`}
       <p id="plannerStatus" role="status" aria-live="polite"></p><section id="plannerBody"></section><div id="plannerReport" class="planner-report"></div>`;
     const body=root.querySelector('#plannerBody');
     if(state.view==='simple')body.innerHTML=simpleMarkup();
@@ -213,16 +213,26 @@
     if(state.stale)setStatus('Возможности изменились. Ручные правки сохранены, но перед публикацией нужен пересчёт.',true);
   }
   function weatherMarkup() {const w=state.config.weather;if(!w)return '<p>Погода не загружена. Автоматическая поправка не применяется.</p>';const stale=Date.now()-new Date(w.fetchedAt).getTime()>12*3600000;return `<p>${escape(w.provider)} · ${escape(w.fetchedAt)} ${stale?'· УСТАРЕЛО':''}</p><div class="planner-scroll"><table><tr><th>Время</th><th>°C</th><th>Осадки, мм</th><th>Ветер, м/с</th></tr>${(w.hours||[]).filter(x=>x.time.slice(0,10)>=state.week).slice(0,168).map(x=>`<tr><td>${escape(x.time)}</td><td>${x.temperature??'—'}</td><td>${x.precipitation??'—'}</td><td>${x.wind??'—'}</td></tr>`).join('')}</table></div>`;}
-  function markDirty(){state.dirty=true;report();setStatus('Изменения не сохранены');}
+  function markDirty(){if(worker){worker.terminate();worker=null;job++;}state.dirty=true;report();setStatus('Изменения не сохранены');}
   function bind() {
     const root=state.root;
     const generate=root.querySelector('[data-action="generate"]');
     if(generate&&!root.querySelector('#plannerGenerateFeedback'))generate.insertAdjacentHTML('afterend','<div id="plannerGenerateFeedback" role="status" aria-live="polite"></div>');
-    root.querySelector('#plannerWeek').onchange=async event=>{if(state.dirty&&!confirm('Несохранённые изменения будут потеряны. Перейти?')){event.target.value=state.week;return;}const date=event.target.value;if(!date||new Date(`${date}T12:00:00Z`).getUTCDay()!==1){setStatus('Выберите понедельник',true);return;}await mount(root,state.preview,date);};
+    root.querySelector('#plannerWeek').onchange=async event=>{if(state.dirty&&!confirm('Несохранённые изменения будут потеряны. Перейти?')){event.target.value=state.week;return;}const date=event.target.value;if(!date||new Date(`${date}T12:00:00Z`).getUTCDay()!==1){event.target.value=state.week;setStatus('Выберите понедельник',true);return;}await mount(root,state.preview,date);};
     root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{state.view=b.dataset.view;render();});
     root.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{state.day=b.dataset.day;render();});
     root.querySelectorAll('[data-edit-cell]').forEach(b=>b.onclick=()=>openShiftEditor(b.dataset.editCell));
-    root.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>action(b.dataset.action).catch(e=>setStatus(readableIssue(e.message),true)));
+    root.querySelectorAll('[data-action]').forEach(b=>b.onclick=async()=>{
+      const owner=state,name=b.dataset.action;
+      if(name!=='cancel' && (owner.busy || worker)) {
+        setStatus('Дождитесь окончания операции или отмените расчёт.',true);return;
+      }
+      if(name!=='cancel')owner.busy=true;
+      b.disabled=true;
+      try { await action(name); }
+      catch(e){if(state===owner)setStatus(readableIssue(e.message),true);}
+      finally {if(name!=='cancel')owner.busy=false;b.disabled=false;}
+    });
     root.querySelectorAll('[data-receiving-day]').forEach(input=>input.onchange=()=>{state.config.roles.receiving.days=[...root.querySelectorAll('[data-receiving-day]:checked')].map(x=>x.dataset.receivingDay);markDirty();});
     root.querySelectorAll('[data-config]').forEach(input=>input.onchange=()=>{const path=input.dataset.config.split('.');let target=state.config;while(path.length>1)target=target[path.shift()];const value=input.type==='checkbox'?input.checked:input.dataset.minute?P.time(input.value):input.type==='number'?number(input.value):input.value;target[path[0]]=value;markDirty();});
     root.querySelectorAll('[data-skill-toggle]').forEach(input=>input.onchange=()=>{const s=state.config.skills[input.dataset.skillToggle]||={roles:[],training:false};s.roles=[...root.querySelectorAll(`[data-skill-toggle="${input.dataset.skillToggle}"]:checked`)].map(x=>x.value);markDirty();persistTestSkills();render();});
@@ -280,7 +290,7 @@
         state.employees=latest.employees;state.sourceHash=latest.sourceHash;
       }
       const errors=P.validateConfig(state.config);if(errors.length)throw Error(errors.join('; '));worker?.terminate();const id=++job;
-      worker=new Worker('planner-worker.js?v=20261017-normwarn1');setStatus('Расчёт…');
+      worker=new Worker('planner-worker.js?v=balance2');setStatus('Расчёт…');
       worker.onmessage=event=>{if(event.data.id!==job)return;worker.terminate();worker=null;if(event.data.error){setStatus(readableIssue(event.data.error),true);return;}const result=event.data.result;if(result.errors.length){setStatus(readableIssue(result.errors.join('; ')),true);return;}state.shifts=result.shifts;state.stale=false;state.dirty=true;state.view='shifts';render();setStatus(`Черновик составлен. Это ещё не публикация для сотрудников. ${readableIssue([...(result.warnings||[]).slice(0,3),...result.issues.slice(0,5)].join('\n'))}`);};
       worker.onerror=e=>{worker?.terminate();worker=null;setStatus(`Ошибка расчёта: ${e.message}`,true);};
       worker.postMessage({id,config:state.config,employees:state.employees,shifts:state.shifts});return;

@@ -44,6 +44,16 @@ assert.ok(Math.abs(aboveNorm.slots.filter(x=>x.day==='mon').reduce((sum,x)=>sum+
 const highResult=P.generate(boundary,[e]);assert.deepEqual(highResult.errors,[]);assert.ok(highResult.shifts.length);
 assert.ok(highResult.report.warnings.some(x=>x.includes('пике людей может понадобиться больше')));
 assert.ok(highResult.shifts.every(s=>s.end-s.start<=720),'warning mode does not relax shift limits');
+{
+  const c=P.defaults();c.spmh=150;c.reviewed=true;
+  const team=Array.from({length:8},(_,i)=>({...e,employee_profile_id:i+1}));
+  for(const person of team)c.skills[person.employee_profile_id]={roles:['kitchen','cashier']};
+  for(const day of P.DAYS)c.forecasts[day]={revenue:1000,checks:100};
+  const plan=P.generate(c,team);
+  const hours=team.map(person=>plan.shifts.filter(s=>s.employeeId===person.employee_profile_id).reduce((n,s)=>n+(s.end-s.start)/60,0));
+  assert.ok(Math.max(...hours)-Math.min(...hours)<=8);
+  assert.ok(plan.report.coverage.every(x=>!x.missing));
+}
 console.log('Planner engine tests passed');
 const W=require('../docs/control/planner-weather.js');
 assert.equal(W.localHour('2026-10-18T22:00:00Z'),'2026-10-19T01:00');

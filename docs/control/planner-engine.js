@@ -187,13 +187,36 @@
     return {errors:[...new Set(errors)],warnings:[...new Set(warnings)],coverage,hours,revenue,checks,spmh,gsph:hours?checks/hours:null,extraHours:Math.max(0,hours-revenue/c.spmh)};
   }
   function generate(c,employees,existing=[]) {
+    const options = ['balanced','limited','original'].map(strategy=>buildWeek(c,employees,existing,strategy));
+    if(options[0].errors.length)return options[0];
+    function score(plan) {
+      const minutes=new Map();
+      for(const s of plan.shifts)minutes.set(String(s.employeeId),(minutes.get(String(s.employeeId))||0)+s.end-s.start);
+      return [plan.report.errors.length,plan.report.coverage.reduce((n,x)=>n+x.missing,0),
+        plan.report.hours,[...minutes.values()].reduce((n,t)=>n+t*t,0)];
+    }
+    const ranked=options.map(plan=>({plan,score:score(plan)}));
+    ranked.sort((a,b)=>{for(let i=0;i<a.score.length;i++)if(a.score[i]!==b.score[i])return a.score[i]-b.score[i];return 0;});
+    return ranked[0].plan;
+  }
+  function buildWeek(c,employees,existing,strategy) {
     const result=demand(c);if(result.errors.length)return {...result,shifts:[]};
     const shifts=existing.filter(s=>s.locked).map(s=>JSON.parse(JSON.stringify(s))),issues=[];
     const tooLong=shifts.filter(s=>s.end-s.start>MAX_SHIFT_MINUTES);
     if(tooLong.length)return {...result,shifts,issues,errors:tooLong.map(s=>`${s.employeeId}/${s.day}: закреплена смена длиннее 12 часов — исправьте её перед расчётом`)};
     const stable=[...employees].sort((a,b)=>(c.skills[a.employee_profile_id]?.roles?.length||99)-(c.skills[b.employee_profile_id]?.roles?.length||99)||Number(a.employee_profile_id)-Number(b.employee_profile_id));
     for(const day of DAYS) {
-      for(const e of stable) {
+      const workload=new Map();
+      for(const s of shifts)workload.set(String(s.employeeId),(workload.get(String(s.employeeId))||0)+s.end-s.start);
+      const priority=employee=>{
+        const id=String(employee.employee_profile_id),a=availability(employee,day,c);
+        return [(c.skills[id]?.roles?.length||99),strategy==='limited'?a.end-a.start||0:0,workload.get(id)||0];
+      };
+      const order=strategy==='original'?stable:[...stable].sort((a,b)=>{
+        const x=priority(a),y=priority(b);
+        return x[0]-y[0]||x[1]-y[1]||x[2]-y[2];
+      });
+      for(const e of order) {
         if(shifts.some(s=>s.day===day&&String(s.employeeId)===String(e.employee_profile_id)))continue;
         const a=availability(e,day,c),skill=c.skills[String(e.employee_profile_id)];
         if(a.error){issues.push(`${e.employee_name} ${day}: ${a.error}`);continue;}
