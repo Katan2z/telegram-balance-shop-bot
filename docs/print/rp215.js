@@ -69,8 +69,8 @@
       if (pixels[i * 4] < 160) raster[i >> 3] &= ~(128 >> (i & 7));
     }
     const encoder = new TextEncoder();
-    const prefix = encoder.encode('SIZE 30 mm,20 mm\\r\\nCLS\\r\\nBITMAP 0,0,30,160,0,');
-    const suffix = encoder.encode('\\r\\nPRINT 1,' + count + '\\r\\n');
+    const prefix = encoder.encode('SIZE 30 mm,20 mm\r\nCLS\r\nBITMAP 0,0,30,160,0,');
+    const suffix = encoder.encode('\r\nPRINT 1,' + count + '\r\n');
     const job = new Uint8Array(prefix.length + raster.length + suffix.length);
     job.set(prefix, 0);
     job.set(raster, prefix.length);
