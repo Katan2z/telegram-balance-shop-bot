@@ -322,7 +322,7 @@ function storageBuildQuickPrint() {
   const items = window.STORAGE_ITEMS || [];
   const findItem = name => items.find(item => item.name === name);
   const defs = [
-    {key:"tortilla", group:"defrost", item:"Тортилья 9\\", label:"Тортилья 9\\"},
+    {key:"tortilla", group:"defrost", item:"Тортилья 9\"", label:"Тортилья 9\""},
     {key:"crispy-defrost", group:"defrost", item:"Хрустящий лук (Корона Фуд)", label:"Хрустящий лук"},
     {key:"buns", group:"defrost", item:"Булочки в ассортименте", label:"Булочки"}
   ];
