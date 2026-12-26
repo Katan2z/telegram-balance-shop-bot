@@ -8,10 +8,15 @@
   const product = (params.get('product') || '').trim();
   const start = new Date(params.get('start') || '');
   const hours = Number(params.get('hours'));
+  const readyHours = params.has('readyHours') ? Number(params.get('readyHours')) : null;
+  const temperingHours = params.has('temperingHours') ? Number(params.get('temperingHours')) : null;
+  const modeTitle = (params.get('mode') || '').trim();
   const requestedCount = Number(params.get('count') || 1);
   const productionMode = Boolean(product && params.has('start') && Number.isFinite(start.getTime()) &&
-    Number.isFinite(hours) && hours > 0 && Number.isInteger(requestedCount) &&
-    requestedCount >= 1 && requestedCount <= 100);
+    Number.isFinite(hours) && hours > 0 &&
+    (readyHours === null || (Number.isFinite(readyHours) && readyHours > 0)) &&
+    (temperingHours === null || (Number.isFinite(temperingHours) && temperingHours > 0)) &&
+    Number.isInteger(requestedCount) && requestedCount >= 1 && requestedCount <= 100);
   const supported = window.isSecureContext && !!navigator.bluetooth?.requestDevice && !!window.BK8Print;
   let session = null;
   let phase = 'idle';
@@ -40,7 +45,10 @@
       return;
     }
     const end = new Date(start.getTime() + hours * 3600000);
-    const dateLines = ['Начало: ' + formatDate(start), 'До: ' + formatDate(end)];
+    const dateLines = ['Начало: ' + formatDate(start)];
+    if (temperingHours !== null) dateLines.push('Выдержка до: ' + formatDate(new Date(start.getTime() + temperingHours * 3600000)));
+    if (readyHours !== null) dateLines.push('После дефроста: ' + formatDate(new Date(start.getTime() + readyHours * 3600000)));
+    dateLines.push('Годно до: ' + formatDate(end));
     const cleanName = product.replace(/\s+/g,' ').trim();
     for (let size = 38; size >= 12; size--) {
       ctx.font = 'bold ' + size + 'px Arial';
@@ -212,7 +220,11 @@
       byId('labelInfo').hidden = false;
       byId('labelInfo').innerHTML = '<strong></strong><span></span>';
       byId('labelInfo').querySelector('strong').textContent = product;
-      byId('labelInfo').querySelector('span').textContent = 'Начало: ' + formatDate(start) + ' · Годно до: ' + formatDate(new Date(start.getTime() + hours * 3600000));
+      const infoLines = ['Начало: ' + formatDate(start)];
+      if (temperingHours !== null) infoLines.push('Выдержка до: ' + formatDate(new Date(start.getTime() + temperingHours * 3600000)));
+      if (readyHours !== null) infoLines.push('После дефроста: ' + formatDate(new Date(start.getTime() + readyHours * 3600000)));
+      infoLines.push('Годно до: ' + formatDate(new Date(start.getTime() + hours * 3600000)));
+      byId('labelInfo').querySelector('span').textContent = infoLines.join(' · ');
     }
     drawLabel();
   } catch (error) {

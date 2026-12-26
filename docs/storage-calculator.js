@@ -290,6 +290,9 @@ function storageBuildCalculator() {
     labelUrl.searchParams.set("product", item.name);
     labelUrl.searchParams.set("start", date.toISOString());
     labelUrl.searchParams.set("hours", String(mode.hours));
+    if (mode.defrostHours) labelUrl.searchParams.set("readyHours", String(mode.defrostHours));
+    if (mode.temperingHours) labelUrl.searchParams.set("temperingHours", String(mode.temperingHours));
+    labelUrl.searchParams.set("mode", mode.title);
     labelUrl.searchParams.set("count", String(Number(count.value)));
     const telegram = window.Telegram?.WebApp;
     if (telegram?.openLink) telegram.openLink(labelUrl.toString());
