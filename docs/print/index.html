@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#391b12">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>BK8 Print — тест RP215</title>
+  <link rel="icon" href="../control/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="print.css">
+  <script defer src="rp215.js"></script>
+  <script defer src="print.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><b>BK8</b> Print</div>
+    <div class="connection" id="status"><i></i><span id="state">Нет связи</span></div>
+  </header>
+  <main>
+    <section class="panel" aria-labelledby="title">
+      <div class="illustration" aria-hidden="true">
+        <div class="machine">
+          <div class="lid"><span>RP215</span><i></i></div>
+          <div class="slot"></div>
+          <div class="paper">
+            <svg viewBox="0 0 240 160" fill="#171717" text-anchor="middle" font-family="monospace" font-weight="bold">
+              <rect x="11" y="11" width="218" height="138" fill="none" stroke="#171717" stroke-width="2"/>
+              <text x="120" y="52" font-size="26" textLength="144" lengthAdjust="spacingAndGlyphs">BK8 PRINT</text>
+              <path d="M27 67H213" stroke="#171717" stroke-width="2" stroke-dasharray="4 4"/>
+              <text x="120" y="100" font-size="23">TEST</text>
+              <text x="120" y="129" font-size="18">30 x 20 mm</text>
+            </svg>
+          </div>
+        </div>
+        <span class="caption">30 × 20 мм</span>
+      </div>
+      <div class="controls">
+        <div class="model">RONGTA RP215</div>
+        <h1 id="title">Пробная печать</h1>
+        <p id="message" role="status">Включите принтер и Bluetooth на телефоне. В списке выберите только свой RP215.</p>
+        <div id="device" hidden>
+          <span>Выбрано</span>
+          <strong id="name" dir="auto"></strong>
+        </div>
+        <label id="verify" hidden><input type="checkbox" id="confirm">Я проверил название. Это мой принтер RP215.</label>
+        <button id="connect" disabled>
+          <svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6l12 11-6 5V2l6 5L4 18"/>
+          </svg>
+          <span id="connectTitle">Выбрать принтер</span>
+        </button>
+        <button id="print" hidden disabled>Напечатать 1 этикетку</button>
+        <button id="disconnect" class="secondary" hidden>Отключить</button>
+        <noscript>Для проверки включите JavaScript в Chrome.</noscript>
+      </div>
+    </section>
+    <details>
+      <summary>Принтер не появился в списке?</summary>
+      <p>Откройте ссылку в Google Chrome на Android, вне Telegram. Проверьте Bluetooth и доступ Chrome к устройствам поблизости. Закройте другие программы печати и повторите поиск рядом с принтером.</p>
+      <p>Если Android видит принтер, а Chrome нет, возможно, принтер доступен только через обычный Bluetooth. Для этой страницы нужен Bluetooth LE.</p>
+    </details>
+    <details id="details">
+      <summary>Диагностика подключения</summary>
+      <p>Если тест не удался, скопируйте отчёт или сделайте скриншот. Он не содержит имени и адреса устройства.</p>
+      <pre id="report"></pre>
+      <button id="copy" class="secondary">Скопировать отчёт</button>
+      <span role="status" id="copyResult"></span>
+    </details>
+    <footer>Тест работает на этом устройстве. Сервер и вход в BK8 не нужны.</footer>
+  </main>
+</body>
+</html>

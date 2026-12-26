@@ -26,6 +26,8 @@ jobs:
       - run: node tests/language.cjs
       - run: node tests/admin_writes.cjs
       - run: node tests/storage_catalog_client.cjs
+      - run: node tests/label_export.cjs
+      - run: node --test tests/rp215_ble.cjs
       - run: node tests/planner_engine.cjs
       - run: node tests/planner_async.cjs
       - run: node tests/planner_roster.cjs
