@@ -308,7 +308,114 @@ function storageBuildCalculator() {
   renderProducts(false);
 }
 
+
+function storageQuickPrintDate(hour, dayOffset) {
+  const date = new Date();
+  date.setDate(date.getDate() + dayOffset);
+  date.setHours(hour, 0, 0, 0);
+  return date;
+}
+
+function storageBuildQuickPrint() {
+  const panel = document.getElementById("tab-storage");
+  if (!panel || document.getElementById("storageQuickPrint")) return;
+  const items = window.STORAGE_ITEMS || [];
+  const findItem = name => items.find(item => item.name === name);
+  const defs = [
+    {key:"tortilla", group:"defrost", item:"Тортилья 9\\", label:"Тортилья 9\\"},
+    {key:"crispy-defrost", group:"defrost", item:"Хрустящий лук (Корона Фуд)", label:"Хрустящий лук"},
+    {key:"buns", group:"defrost", item:"Булочки в ассортименте", label:"Булочки"}
+  ];
+  const closings = [
+    {key:"jalapeno-brine", label:"Халапеньо с рассолом — темперирование", item:"Халапеньо (Oliveto)", hours:3, tempering:1, ready:1, readyLabel:"Можно использовать с"},
+    {key:"jalapeno-dry", label:"Халапеньо без рассола — темперирование", item:"Халапеньо (Oliveto)", hours:3, tempering:1, ready:1, readyLabel:"Можно использовать с"},
+    {key:"tomato", label:"Томаты нарезанные", item:"Помидоры нарезанные"},
+    {key:"cucumber", label:"Огурцы без рассола", item:"Огурцы маринованные", hours:24},
+    {key:"salad", label:"Салат Айсберг", item:"Салат Aйсберг", hours:3, tempering:1, ready:2, readyLabel:"Можно использовать с"},
+    {key:"cheddar", label:"Сыр Чеддер", item:"Сыр ломтики Чеддер"},
+    {key:"hohland", label:"Сыр Хохланд", item:"Сыр ломтики Хохланд"},
+    {key:"parmesan", label:"Сыр Пармезан", item:"Сыр Пармезан"},
+    {key:"onion", label:"Лук нарезанный", item:"Лук нарезанный", hours:3, tempering:1, ready:2, readyLabel:"Можно использовать с"},
+    {key:"crispy", label:"Хрустящий лук", item:"Хрустящий лук (Корона Фуд)", hours:8}
+  ];
+  panel.insertAdjacentHTML("beforeend", `
+    <article class="card storage-panel" id="storageQuickPrint" style="margin-top:16px">
+      <h2>⚡ Быстрая печать</h2>
+      <p>Выбери продукт — дата и время старта установятся автоматически. Перед печатью проверь сроки на этикетке.</p>
+      <label for="storageQuickCount">Количество этикеток</label>
+      <input id="storageQuickCount" type="number" min="1" max="100" step="1" value="1" style="max-width:100px">
+      <h3>Разморозка · сегодня в 20:00</h3>
+      <div class="storage-modes-grid" id="storageQuickDefrost"></div>
+      <h3 style="margin-top:18px">Таймеры на закрытие · завтра в 08:00</h3>
+      <div class="storage-modes-grid" id="storageQuickClosing"></div>
+      <p id="storageQuickStatus" role="status" aria-live="polite"></p>
+    </article>`);
+  const button = (entry, group) => `<button type="button" class="storage-quick-button" data-quick-group="${group}" data-quick-key="${entry.key}" style="width:100%;padding:12px;border:1px solid #d5d5d5;border-radius:12px;background:#fff;color:inherit;text-align:left;font-weight:600;cursor:pointer">${storageSafeText(entry.label)}<span style="display:block;font-size:12px;font-weight:400;opacity:.7;margin-top:4px">🖨 Быстрая печать</span></button>`;
+  document.getElementById("storageQuickDefrost").innerHTML = defs.map(entry => button(entry,"defrost")).join("");
+  document.getElementById("storageQuickClosing").innerHTML = closings.map(entry => button(entry,"closing")).join("");
+  const all = [...defs, ...closings];
+  document.getElementById("storageQuickPrint").addEventListener("click", event => {
+    const btn = event.target.closest("[data-quick-key]");
+    if (!btn) return;
+    const entry = all.find(item => item.key === btn.dataset.quickKey);
+    const status = document.getElementById("storageQuickStatus");
+    const count = Number(document.getElementById("storageQuickCount").value);
+    if (!entry || !Number.isInteger(count) || count < 1 || count > 100) {
+      status.textContent = "Укажи количество от 1 до 100.";
+      return;
+    }
+    if (window.STORAGE_CATALOG_BLOCKED) {
+      status.textContent = "Каталог сроков ещё проверяется. Печать временно недоступна.";
+      return;
+    }
+    const item = findItem(entry.item);
+    if (!item) {
+      status.textContent = "Продукт отсутствует в актуальном каталоге: " + entry.item;
+      return;
+    }
+    let mode;
+    if (btn.dataset.quickGroup === "defrost") {
+      mode = storageModesForItem(item).find(value => value.id === "defrost");
+      if (!mode) {
+        status.textContent = "Для продукта не найден режим дефростации в каталоге.";
+        return;
+      }
+    } else {
+      mode = storageModesForItem(item).find(value => value.id === "production");
+      if (!mode && !entry.hours) {
+        status.textContent = "В каталоге нет срока производства для этого продукта.";
+        return;
+      }
+      mode = {...(mode || {}), hours: entry.hours || mode.hours,
+        temperingHours: entry.tempering ?? mode.temperingHours,
+        readyHours: entry.ready ?? null,
+        readyLabel: entry.readyLabel || "Можно использовать с",
+        endLabel: "Списать до",
+        title: entry.label};
+    }
+    const startDate = btn.dataset.quickGroup === "defrost"
+      ? storageQuickPrintDate(20, 0) : storageQuickPrintDate(8, 1);
+    const url = new URL("print/index.html", window.location.href);
+    url.searchParams.set("product", entry.label);
+    url.searchParams.set("start", startDate.toISOString());
+    url.searchParams.set("hours", String(mode.hours));
+    if (mode.defrostHours) url.searchParams.set("readyHours", String(mode.defrostHours));
+    if (mode.temperingHours) url.searchParams.set("temperingHours", String(mode.temperingHours));
+    if (mode.readyHours !== null && mode.readyHours !== undefined) url.searchParams.set("readyHours", String(mode.readyHours));
+    if (mode.readyLabel) url.searchParams.set("readyLabel", mode.readyLabel);
+    if (mode.endLabel) url.searchParams.set("endLabel", mode.endLabel);
+    url.searchParams.set("mode", mode.title || entry.label);
+    url.searchParams.set("count", String(count));
+    const telegram = window.Telegram?.WebApp;
+    if (telegram?.openLink) telegram.openLink(url.toString());
+    else if (!window.open(url.toString(), "_blank", "noopener")) {
+      status.textContent = "Разреши открытие новой вкладки и открой BK8 Print в Chrome на Android.";
+    }
+  });
+}
+
 storageBuildCalculator();
+storageBuildQuickPrint();
 
 function storageRp215Job(canvas, count) {
   if (canvas.width !== 240 || canvas.height !== 160 || !Number.isInteger(count) || count < 1 || count > 100)
