@@ -68,12 +68,12 @@ test('unknown writer never receives data',async()=>{
   assert.equal(packets.length,0);
 });
 test('failed packet is not retried',async()=>{
-  const {session,packets,server}=printer({failAt:2});
+  const {session,packets,server}=printer({failAt:1});
   await session.connect(()=>{});
   await assert.rejects(session.printOne(),{name:'NetworkError'});
   assert.equal(server.connected,false);
   await assert.rejects(session.printOne());
-  assert.equal(packets.length,2);
+  assert.equal(packets.length,1);
 });
 test('disconnection stops further writes',async()=>{
   const {session,packets,server,disconnects}=printer();
