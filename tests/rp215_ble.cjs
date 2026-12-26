@@ -104,6 +104,6 @@ test('falls back to 20-byte packets when printer rejects larger BLE writes',asyn
   await session.printOne();
   assert.ok(packets.every(chunk=>chunk.length<=20 && chunk.length>0));
   const job=Buffer.concat(packets).toString('ascii');
-  assert.ok(job.startsWith('SIZE 30 mm,20 mm\\r\\nCLS\\r\\n'));
-  assert.ok(job.endsWith('\\r\\nPRINT 1,1\\r\\n'));
+  assert.match(job,/^SIZE 30 mm,20 mm\r\nCLS\r\n/);
+  assert.ok(job.endsWith('\r\nPRINT 1,1\r\n'));
 });
