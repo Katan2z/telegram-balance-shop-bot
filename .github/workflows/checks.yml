@@ -28,6 +28,7 @@ jobs:
       - run: node tests/storage_catalog_client.cjs
       - run: node tests/label_export.cjs
       - run: node --test tests/rp215_ble.cjs
+      - run: node --test tests/rp215_raster.cjs
       - run: node tests/planner_engine.cjs
       - run: node tests/planner_async.cjs
       - run: node tests/planner_roster.cjs
