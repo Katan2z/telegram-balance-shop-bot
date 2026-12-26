@@ -317,6 +317,7 @@ function storageQuickPrintDate(hour, dayOffset) {
 }
 
 function storageBuildQuickPrint() {
+  if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
   const panel = document.getElementById("tab-storage");
   if (!panel || document.getElementById("storageQuickPrint")) return;
   const items = window.STORAGE_ITEMS || [];
