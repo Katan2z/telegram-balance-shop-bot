@@ -41,7 +41,7 @@
     }
     const end = new Date(start.getTime() + hours * 3600000);
     const dateLines = ['Начало: ' + formatDate(start), 'До: ' + formatDate(end)];
-    const cleanName = product.replace(/\\s+/g,' ').trim();
+    const cleanName = product.replace(/\s+/g,' ').trim();
     for (let size = 38; size >= 12; size--) {
       ctx.font = 'bold ' + size + 'px Arial';
       if (dateLines.some(line => ctx.measureText(line).width > 228)) continue;
@@ -63,7 +63,7 @@
     throw new Error('Название продукта или даты не помещаются на этикетку 30 × 20 мм.');
   }
   function log(line) {
-    report.textContent += line + '\\n';
+    report.textContent += line + '\n';
     copyResult.textContent = '';
   }
   function resetReport() {
@@ -143,7 +143,7 @@
       if (session !== current) return;
       phase = 'ready';
       connect.hidden = true;
-      verify.hidden = /RP[ _-]?215(?!\\d)/i.test(byId('name').textContent);
+      verify.hidden = /RP[ _-]?215(?!\d)/i.test(byId('name').textContent);
       print.hidden = disconnect.hidden = false;
       byId('countControl').hidden = !productionMode;
       byId('count').value = String(requestedCount);
