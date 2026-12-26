@@ -351,7 +351,8 @@
     for(const [label,key] of [['Часы','hours'],['SPMH','spmh'],['GSPH','gsph']])schedule.addRow(['',label,...P.DAYS.map(day=>dayTotals(day,d.slots)[key])]);
     for(const sheet of wb.worksheets){
       sheet.views=[{state:'frozen',ySplit:sheet===schedule?2:1,xSplit:sheet===schedule?2:1,showGridLines:false}];
-      sheet.columns.forEach((col,i)=>col.width=sheet===schedule?([4,30,16,16,16,16,16,16,16,8,24,18][i]||18):i===0?24:18);
+      const widths=sheet===schedule?[4,30,16,16,16,16,16,16,16,8,24,18]:[24,18,18,18,18,18,18,18];
+      widths.forEach((width,i)=>{sheet.getColumn(i+1).width=width;});
       sheet.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:sheet===schedule?'1:2':'1:1',margins:{left:.2,right:.2,top:.3,bottom:.3,header:.1,footer:.1}};
       sheet.eachRow(row=>row.eachCell({includeEmpty:true},cell=>{cell.font={name:'Arial',size:10};cell.alignment={vertical:'middle',horizontal:sheet===schedule&&[2,11].includes(cell.col)?'left':'center',wrapText:true};cell.border={top:{style:'thin',color:{argb:'FFDCCFBA'}},bottom:{style:'thin',color:{argb:'FFDCCFBA'}},left:{style:'thin',color:{argb:'FFDCCFBA'}},right:{style:'thin',color:{argb:'FFDCCFBA'}}};if(typeof cell.value==='number')cell.numFmt='0.0';}));
       const header=sheet.getRow(sheet===schedule?2:1);header.height=36;header.eachCell(cell=>{cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFDF82'}};cell.font={name:'Arial',size:10,bold:true,color:{argb:'FF3B2018'}};});
@@ -359,6 +360,8 @@
     schedule.getRow(1).height=28;schedule.getRow(1).font={name:'Arial',size:12,bold:true};
     schedule.getColumn(1).numFmt='0';schedule.getColumn(10).numFmt='0.0';
     schedule.pageSetup.printArea=`A1:L${schedule.rowCount}`;
+    if(!window.BK8PlannerExcel)throw Error('Модуль расписания Excel не загрузился. Обновите страницу.');
+    window.BK8PlannerExcel.addSheets(wb,state,P,d.slots,r.coverage);
     const url=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=url;a.download=`BK8-${state.week}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   async function mount(root,preview=false,week=monday()) {
