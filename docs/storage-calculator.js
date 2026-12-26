@@ -282,7 +282,21 @@ function storageBuildCalculator() {
     if (!mode || !start.value || Number.isNaN(date.getTime()) || !w.reportValidity() || !h.reportValidity()) return;
     const count = button.parentElement.querySelector(".storage-print-count");
     if (!count.reportValidity()) return;
-    storagePrintLabel(item, mode, date, Number(w.value), Number(h.value), Number(count.value));
+    if (Number(w.value) !== 30 || Number(h.value) !== 20) {
+      alert("Печать через RP215 поддерживает этикетку 30 × 20 мм.");
+      return;
+    }
+    const labelUrl = new URL("print/index.html", window.location.href);
+    labelUrl.searchParams.set("product", item.name);
+    labelUrl.searchParams.set("start", date.toISOString());
+    labelUrl.searchParams.set("hours", String(mode.hours));
+    labelUrl.searchParams.set("count", String(Number(count.value)));
+    const telegram = window.Telegram?.WebApp;
+    if (telegram?.openLink) telegram.openLink(labelUrl.toString());
+    else {
+      const opened = window.open(labelUrl.toString(), "_blank", "noopener");
+      if (!opened) alert("Разреши открытие новой вкладки и открой BK8 Print в Chrome на Android.");
+    }
   });
   search.addEventListener("input", () => renderProducts(false));
   product.addEventListener("change", calculateResult);
@@ -338,6 +352,7 @@ function storageLabelImage(name, start, end, width, height) {
 }
 
 /* Print in the top-level document: embedded iframe printing is unreliable on mobile. */
+// Legacy PNG/system-print helpers are retained for backward compatibility.
 function storagePrintLabel(item, mode, start, width, height, count = 1) {
   const end = storageAddHours(start, mode.hours);
   document.getElementById("storagePrintFrame")?.remove();

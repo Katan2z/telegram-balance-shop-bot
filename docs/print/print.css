@@ -68,3 +68,9 @@ footer { margin-top:24px; font-size:13px; color:#816956; text-align:center }
 }
 @media (max-width:370px) { .caption { display:none } }
 @media (prefers-reduced-motion:reduce) { button { transition:none } }
+
+.paper canvas { display:block; width:100%; height:auto; image-rendering:pixelated; background:white }
+.label-info { margin:0 0 14px; padding:12px; border-radius:12px; background:#fbf6ed; font-size:14px; overflow-wrap:anywhere }
+.label-info strong { display:block; margin-bottom:4px; font-size:16px }
+.count-control { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 14px; font-size:14px; font-weight:650 }
+.count-control input { width:82px; height:42px; padding:6px 8px; border:1px solid #d8c6b3; border-radius:9px; font:inherit; }

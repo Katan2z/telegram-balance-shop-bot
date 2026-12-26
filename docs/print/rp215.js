@@ -56,6 +56,28 @@
     throw new DOMException('No supported printer channel','NotSupportedError');
   }
 
+  function encodeRasterJob(canvas, count) {
+    if (!canvas || canvas.width !== 240 || canvas.height !== 160 ||
+        !Number.isInteger(count) || count < 1 || count > 100) {
+      throw new RangeError('Для RP215 нужны этикетка 30 × 20 мм и от 1 до 100 копий.');
+    }
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Не удалось прочитать макет этикетки.');
+    const pixels = context.getImageData(0, 0, 240, 160).data;
+    const raster = new Uint8Array(30 * 160).fill(255);
+    for (let i = 0; i < 240 * 160; i++) {
+      if (pixels[i * 4] < 160) raster[i >> 3] &= ~(128 >> (i & 7));
+    }
+    const encoder = new TextEncoder();
+    const prefix = encoder.encode('SIZE 30 mm,20 mm\r\nCLS\r\nBITMAP 0,0,30,160,0,');
+    const suffix = encoder.encode('\r\nPRINT 1,' + count + '\r\n');
+    const job = new Uint8Array(prefix.length + raster.length + suffix.length);
+    job.set(prefix, 0);
+    job.set(raster, prefix.length);
+    job.set(suffix, prefix.length + raster.length);
+    return job;
+  }
+
   function createSession(bluetooth, log, onDisconnect) {
     let device, write, used = false, closed = false, started = false;
     function close() {
@@ -95,11 +117,11 @@
         throw error;
       }
     }
-    async function printOne() {
+    async function printOne(payload) {
       checkConnection();
       if (!write || used) throw new DOMException('Already attempted','InvalidStateError');
       used = true;
-      const bytes = new TextEncoder().encode(job);
+      const bytes = payload instanceof Uint8Array ? payload : new TextEncoder().encode(job);
       let sent = 0;
       try {
         // 20-byte ATT payload fits the default BLE MTU. No concurrent writes or retries.
@@ -120,6 +142,6 @@
     }
     return {connect,printOne,close};
   }
-  if (typeof module !== 'undefined') module.exports = {createSession};
-  else root.BK8Print = {createSession};
+  if (typeof module !== 'undefined') module.exports = {createSession,encodeRasterJob};
+  else root.BK8Print = {createSession,encodeRasterJob};
 })(globalThis);
