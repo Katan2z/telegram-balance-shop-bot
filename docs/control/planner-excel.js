@@ -1,13 +1,7 @@
-/* Excel export for the planner. All time columns represent half-hours of the business day. */
+/* Excel export for the planner. All time columns represent hours of the business day. */
 (function (root) {
   'use strict';
   const days = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
-  const roles = [
-    ['receiving','DEL','Приёмка'], ['cashier','C','Касса, сборка, выдача'],
-    ['kitchen','K','Кухня'], ['hall','LL','Зал'], ['drive','DR','Драйв'],
-    ['delivery','AD','Доставка'], ['night','NGH','Ночная смена']
-  ];
-  const codes = Object.fromEntries(roles.map(([id,code]) => [id,code]));
   const blue='B5C9E6', yellow='FFE498', light='F1F6FC', green='CDEEDB';
   const fill = color => ({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+color}});
   const edge = {style:'thin',color:{argb:'FFC1C9D3'}};
@@ -51,7 +45,23 @@
       margins:{left:.2,right:.2,top:.3,bottom:.3,header:.1,footer:.1}};
   }
 
-  function addSheets(wb,state,P,slots,coverage) {
+  // A leading half-hour starts at :30. A trailing half-hour ends at :30.
+  // An isolated 0.5 defaults to the second half (as in the template), except
+  // when the exported 30-minute shift was explicitly in the first half.
+  function shiftFormula(line,h,row,start,earlyHalf) {
+    const first='MIN(IFERROR(MATCH(1,'+line+',0),99),IFERROR(MATCH(0.5,'+line+',0),99))';
+    // A continuous shift fills every column from the first to the expected last hour.
+    const last='('+first+'+COUNT('+line+')-1)';
+    const offset=earlyHalf ? 'IF(AND('+h+'=0.5,'+first+'='+earlyHalf+'),0,' : '';
+    const begin='('+start/60+'+'+first+'-1+'+offset+'(1-INDEX('+line+',1,'+first+'))'+(earlyHalf?')':'')+')';
+    const finish='('+begin+'+'+h+')';
+    const valid='COUNTIF('+line+',1)+COUNTIF('+line+',0.5)=COUNTA('+line+')';
+    const gap='OR(COUNTBLANK(INDEX('+line+',1,'+first+'):INDEX('+line+',1,'+last+'))>0,'+finish+'<'+(start/60-1)+'+'+last+'+INDEX('+line+',1,'+last+'))';
+    const clock=v=>'INT('+v+')&IF(MOD('+v+',1),":30",":00")';
+    return 'IF(NOT('+valid+'),"Проверьте часы",IF('+h+'=0,IF(D'+row+'="","Выходной",D'+row+'),IF('+gap+',"Разрыв!",'+clock(begin)+'&" --- "&'+clock(finish)+')))';
+  }
+
+  function addSheets(wb,state,P,slots,labels) {
     const {employees,shifts}=state;
     const plan=wb.getWorksheet('Расписание'), detail=wb.getWorksheet('Покрытие');
     const grid=wb.addWorksheet('Расстановка'), result=wb.addWorksheet('Итог');
@@ -76,19 +86,19 @@
         throw Error('Проверьте список сотрудников и повторяющиеся смены перед выгрузкой.');
       assignments.set(key,shift);
     }
-    const times=Array.from({length:(end-start)/30},(_,i)=>start+30*i);
-    const first=5,last=first+times.length-1, hours=last+1, position=last+2, shiftCol=last+3;
+    const times=Array.from({length:(end-start)/60},(_,i)=>start+60*i);
+    const first=5,last=first+times.length-1, hours=last+1, shiftCol=last+2;
     const span=r=>col(first)+r+':'+col(last)+r;
     const address=(r,c)=>"'Расстановка'!"+col(c)+r;
-    const summaryEnd=count+3,blockHeight=count+16;
-    const employeeRow=(dayIndex,i)=>12+dayIndex*blockHeight+i;
+    const summaryEnd=count+3,blockHeight=count+9;
+    const employeeRow=(dayIndex,i)=>6+dayIndex*blockHeight+i;
     setup(result,3,2,1);
     result.pageSetup.printTitlesRow='1:3';
-    result.pageSetup.printArea='A1:Q'+(summaryEnd+4);
-    result.columns=[4,34,...days.flatMap(()=>[17,6]),17].map(width=>({width}));
-    band(result,1,1,17,'Расписание с '+week,blue).font={name:'Arial',bold:true,size:14};
+    result.pageSetup.printArea='A1:J'+(summaryEnd+4);
+    result.columns=[4,34,...days.map(()=>20),17].map(width=>({width}));
+    band(result,1,1,10,'Расписание с '+week,blue).font={name:'Arial',bold:true,size:14};
     result.getRow(1).height=27;
-    for (const [c,text] of [[1,'№'],[2,'Сотрудник'],[17,'Ознакомлен\n(роспись)']]) {
+    for (const [c,text] of [[1,'№'],[2,'Сотрудник'],[10,'Ознакомлен\n(роспись)']]) {
       result.mergeCells(2,c,3,c);
       put(result,2,c,text,yellow,true).alignment={horizontal:'center',vertical:'middle',wrapText:true};
     }
@@ -97,139 +107,117 @@
       result.getRow(r).height=24;
       put(result,r,1,i+1,light);
       put(result,r,2,e.employee_name,undefined,true,true);
-      put(result,r,17,null);
+      put(result,r,10,null);
     });
     ['Часы','GSPH','SPMH'].forEach((label,i)=>band(result,summaryEnd+i+1,1,2,label,blue));
-    band(result,summaryEnd+4,1,17,'Выходной* — по заявке или постоянный.   Часы и позиции меняйте на листе «Расстановка».',light);
+    band(result,summaryEnd+4,1,10,'Выходной* — по заявке или постоянный. Часы меняйте на листе «Расстановка».',light);
     setup(grid,0,4,0);
-    grid.columns=[4,32,7,13,...times.map(()=>4.7),8,12,19].map(width=>({width}));
-    const roleList=list(roles.map(r=>r[1])),offList=list(offTypes);
-    const lookup=new Map();
+    grid.columns=[4,32,7,14,...times.map(()=>7),9,20].map(width=>({width}));
+    const offList=list(offTypes);
+    const overlap=(s,t)=>s?Math.max(0,Math.min(s.end,t+60)-Math.max(s.start,t))/60:0;
+    const sum=values=>values.reduce((a,b)=>a+b,0);
 
     P.DAYS.forEach((day,index)=>{
       const daily=slots.filter(s=>s.day===day);
-      const slotByTime=new Map(daily.map(s=>[s.start,s]));
-      const top=1+index*blockHeight,header=top+10,emp=employeeRow(index,0),total=emp+count,stats=total+1;
+      const top=1+index*blockHeight,header=top+4,emp=employeeRow(index,0),total=emp+count,stats=total+1;
+      const need=top+2,difference=top+3;
       const range=c=>col(c)+emp+':'+col(c)+(total-1);
-      const out=3+index*2;
-      band(result,2,out,out+1,days[index],yellow);
-      band(result,3,out,out+1,dates[index],'FFF57B');
-      if (count) highlight(result,col(out)+'4:'+col(out+1)+summaryEnd,'$'+col(out)+'4="Разрыв!"','CF2536',true);
-      if (count) offTypes.forEach((type,i)=>highlight(result,col(out)+'4:'+col(out+1)+summaryEnd,
-        '$'+col(out)+'4="'+type+'"',offColors[i],i===1));
-      band(grid,top,1,shiftCol,days[index]+'   •   '+dates[index]+'     |     '+week,blue).font={name:'Arial',bold:true,size:13};
+      const out=3+index;
+      put(result,2,out,days[index],yellow,true);
+      put(result,3,out,dates[index],'FFF57B',true);
+      if (count) {
+        const area=col(out)+'4:'+col(out)+summaryEnd,cell=col(out)+'4';
+        highlight(result,area,'OR('+cell+'="Разрыв!",'+cell+'="Проверьте часы")','CF2536',true);
+        offTypes.forEach((type,i)=>highlight(result,area,cell+'="'+type+'"',offColors[i],i===1));
+      }
+      band(grid,top,1,shiftCol,days[index]+', '+dates[index]+(state.preview?'   ТЕСТОВЫЙ ПРИМЕР':''),blue).font={name:'Arial',bold:true,size:13};
       grid.getRow(top).height=23;
-      band(grid,top+1,1,3,'Потребность по позициям, чел.',yellow);
-      put(grid,top+1,4,'Код',yellow,true);
-      put(grid,top+1,hours,'Часы',yellow,true);
-      band(grid,top+1,position,shiftCol,'За день',yellow);
-      const needTotals=times.map(()=>0);
-      roles.forEach(([id,code,title],ri)=>{
-        const row=top+2+ri;
-        band(grid,row,1,3,title,light);
-        put(grid,row,4,code,blue,true);
-        let sum=0;
-        times.forEach((t,i)=>{
-          const c=first+i,need=slotByTime.get(t)?.need?.[id]||0;
-          needTotals[i]+=need;
-          sum+=need/2;
-          put(grid,row,c,need,i%2?light:undefined).numFmt='0;-0;;@';
-          lookup.set(day+':'+t+':'+id,{need:address(row,c),staff:"'Расстановка'!"+range(c),code});
-        });
-        put(grid,row,hours,formula('SUM('+span(row)+')/2',sum),light,true).numFmt='0.0';
-      });
-      const dayShifts=employees.map(e=>assignments.get(day+':'+e.employee_profile_id));
-      const assigned=times.map(t=>dayShifts.filter(s=>s&&s.start<=t&&t<s.end).length);
-      const dayHours=assigned.reduce((sum,n)=>sum+n/2,0);
-      const difference=top+9;
+      band(grid,top+1,1,4,'1 — час, 0,5 — полчаса',yellow);
+      band(grid,need,1,4,'Нужно часов',light);
       band(grid,difference,1,4,'Разница: назначено − нужно',yellow);
-      band(grid,total,1,4,'Назначено, чел.',blue);
+      band(grid,total,1,4,'Назначено часов',blue);
       ['№','Сотрудник','Стат.','Без смены'].forEach((name,i)=>put(grid,header,i+1,name,yellow,true));
-      ['Часы','Позиция','Итог'].forEach((name,i)=>put(grid,header,hours+i,name,yellow,true));
+      put(grid,header,hours,'Часы',yellow,true);
+      put(grid,header,shiftCol,'Смена',yellow,true);
+      put(grid,top+1,hours,'Всего',yellow,true);
+      const dayShifts=employees.map(e=>assignments.get(day+':'+e.employee_profile_id));
+      const dayHours=sum(dayShifts.map(s=>s?(s.end-s.start)/60:0));
+      let dayNeed=0;
       times.forEach((t,i)=>{
         const c=first+i,letter=col(c);
-        if (!i || t%60===0) band(grid,top+1,c,c+1,P.clock(t),yellow);
-        put(grid,header,c,t%60===0?P.clock(t):':30',t%60===0?yellow:'FFF5C9',true);
-        put(grid,total,c,count?formula('COUNTA('+range(c)+')',assigned[i]):0,blue,true);
-        put(grid,difference,c,formula(letter+total+'-SUM('+letter+(top+2)+':'+letter+(top+8)+')',assigned[i]-needTotals[i]),light,true);
+        const parts=daily.filter(slot=>slot.start>=t&&slot.start<t+60);
+        const needed=sum(parts.map(slot=>sum(Object.values(slot.need))*overlap(slot,t)));
+        const assigned=sum(dayShifts.map(s=>overlap(s,t)));
+        dayNeed+=needed;
+        put(grid,top+1,c,P.clock(t),yellow,true);
+        put(grid,header,c,P.clock(t),yellow,true);
+        put(grid,need,c,needed,light,true);
+        put(grid,total,c,count?formula('SUM('+range(c)+')',assigned):0,blue,true);
+        put(grid,difference,c,formula(letter+total+'-'+letter+need,assigned-needed),light,true);
+        const r=detail.rowCount+1;
+        detail.addRow([labels[index],P.clock(t),formula(address(need,c),needed),formula(address(total,c),assigned),
+          formula('MAX(C'+r+'-D'+r+',0)',Math.max(needed-assigned,0)),
+          formula('MAX(D'+r+'-C'+r+',0)',Math.max(assigned-needed,0)),
+          parts.some(slot=>slot.normEstimated)?'Приблизительно':parts.length?'По нормативу':'—']);
       });
       highlight(grid,span(difference),'E'+difference+'<0','FFC4BB');
       highlight(grid,span(difference),'E'+difference+'>0',green);
-      put(grid,total,hours,formula('SUM('+span(total)+')/2',dayHours),blue,true).numFmt='0.0';
-      put(grid,difference,hours,formula('SUM('+span(difference)+')/2',dayHours-needTotals.reduce((s,n)=>s+n/2,0)),yellow,true).numFmt='0.0';
+      put(grid,need,hours,formula('SUM('+span(need)+')',dayNeed),light,true);
+      put(grid,total,hours,formula('SUM('+span(total)+')',dayHours),blue,true);
+      put(grid,difference,hours,formula('SUM('+span(difference)+')',dayHours-dayNeed),yellow,true);
       if (count) {
         const area='E'+emp+':'+col(last)+(total-1);
-        highlight(grid,area,'E'+emp+'<>""',green);
+        highlight(grid,area,'E'+emp+'=1',green);
+        highlight(grid,area,'E'+emp+'=0.5',yellow);
+        grid.dataValidations.add(area,{type:'custom',allowBlank:true,formulae:['OR(E'+emp+'=1,E'+emp+'=0.5)'],
+          showErrorMessage:true,errorTitle:'Проверьте часы',error:'Введите 1 или 0,5 либо очистите ячейку.'});
         offTypes.slice(1).forEach((type,i)=>highlight(grid,'D'+emp+':D'+(total-1),'D'+emp+'="'+type+'"',offColors[i+1],i===0));
-        highlight(grid,col(shiftCol)+emp+':'+col(shiftCol)+(total-1),col(shiftCol)+emp+'="Разрыв!"','FFC4BB');
+        const cell=col(shiftCol)+emp;
+        highlight(grid,range(shiftCol),'OR('+cell+'="Разрыв!",'+cell+'="Проверьте часы")','FFC4BB');
       }
       employees.forEach((e,i)=>{
         const row=emp+i,s=dayShifts[i],off=offLabel(e,day),status=state.config.skills?.[e.employee_profile_id]?.training?'TRN':e.work_type;
-        const line=span(row),h=col(hours)+row,used=new Set();
+        const line=span(row),h=col(hours)+row;
         put(grid,row,1,i+1,light);
         put(grid,row,2,e.employee_name,undefined,false,true);
         put(grid,row,3,status||'',light);
-        grid.getRow(row).height=20;
+        grid.getRow(row).height=18;
         put(grid,row,4,off==='Выходной'?null:off,light).dataValidation=offList;
-        times.forEach((t,j)=>{
-          let code=null;
-          if (s && s.start<=t && t<s.end) {
-            code=codes[s.positions?.[t]];
-            if (!code) throw Error('Не указана позиция: '+e.employee_name+', '+days[index]+' '+P.clock(t));
-            used.add(code);
-          }
-          put(grid,row,first+j,code,j%2?light:undefined).dataValidation=roleList;
-        });
+        times.forEach((t,j)=>put(grid,row,first+j,overlap(s,t)||null,j%2?light:undefined));
         const worked=s?(s.end-s.start)/60:0;
-        put(grid,row,hours,formula('COUNTA('+line+')/2',worked),light,true).numFmt='0.0';
-        const roleText=roles.map(r=>r[1]).filter(code=>used.has(code)).join('/');
-        const roleFormula=roles.map(([,code])=>'IF(COUNTIF('+line+',"'+code+'"),"/'+code+'","")').join('&');
-        put(grid,row,position,formula('MID('+roleFormula+',2,60)',roleText),light,true);
-        // Keep 24:00 and later on the business date. Never print an uninterrupted shift across a gap.
-        const begin='(MATCH("*",'+line+',0)-1+'+start/30+')';
-        const finish='(LOOKUP(2,1/('+line+'<>""),COLUMN('+line+'))-'+(first-1)+'+'+start/30+')';
-        const textTime=v=>'INT('+v+'/2)&IF(MOD('+v+',2),":30",":00")';
-        const expr='IF('+h+'=0,IF(D'+row+'="","Выходной",D'+row+'),IF('+finish+'-'+begin+'<>'+h+'*2,"Разрыв!",'+textTime(begin)+'&" --- "&'+textTime(finish)+'))';
+        put(grid,row,hours,formula('SUM('+line+')',worked),light,true);
+        const earlyHalf=worked===0.5&&s.start%60===0?(s.start-start)/60+1:null;
+        const expr=shiftFormula(line,h,row,start,earlyHalf);
         const clock=t=>P.clock(t).replace(/^0(?=\d:)/,'');
         const cached=s?clock(s.start)+' --- '+clock(s.end):off;
         put(grid,row,shiftCol,formula(expr,cached),light,true);
         put(result,i+4,out,formula(address(row,shiftCol),cached),undefined,true);
-        put(result,i+4,out+1,formula(address(row,position),roleText));
         plan.getCell(i+3,index+3).value=formula(address(row,shiftCol),cached);
         plan.getCell(i+3,index+3).fill=fill('FFFFFF');
       });
 
-      const metrics=[['Т/О','D','revenue'],['Чеки','E','checks']];
-      const values=metrics.map(([label,letter,key],i)=>{
-        const value=daily.reduce((sum,s)=>sum+s[key],0);
+      const dayRef=col(hours)+total;
+      const linkHours=()=>formula(address(total,hours),dayHours);
+      put(result,summaryEnd+1,out,linkHours(),light,true);
+      plan.getCell(count+3,out).value=linkHours();
+      // Sales and checks still use the original half-hour forecast.
+      [['Чеки','E','checks','GSPH'],['Т/О','D','revenue','SPMH']].forEach(([title,letter,key,rate],i)=>{
+        const value=sum(daily.map(slot=>slot[key]));
         const area="'Прогноз'!"+letter+'2:'+letter+(slots.length+1);
         const condition="'Прогноз'!A2:A"+(slots.length+1);
-        const source=slots.length?'SUMIF('+condition+',"'+['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'][index]+'",'+area+')':'0';
-        put(grid,top+2+i,position,label,light,true);
-        put(grid,top+2+i,shiftCol,formula(source,value),light,true).numFmt='#,##0.0';
-        return value;
+        const source=slots.length?'SUMIF('+condition+',"'+labels[index]+'",'+area+')':'0';
+        const c=1+i*8;
+        band(grid,stats,c,c+1,title,light);
+        band(grid,stats,c+2,c+3,formula(source,value),light).numFmt='#,##0.0';
+        band(grid,stats,c+4,c+5,rate,blue);
+        const expr=daily.length?'IF('+dayRef+'=0,"—",'+col(c+2)+stats+'/'+dayRef+')':'"—"';
+        const metric=dayHours&&daily.length?value/dayHours:'—';
+        band(grid,stats,c+6,c+7,formula(expr,metric),light).numFmt='0.0';
+        const linked=()=>formula(address(stats,c+6),metric);
+        put(result,summaryEnd+2+i,out,linked(),light,true).numFmt='0.0';
+        plan.getCell(count+5-i,out).value=linked();
       });
-      const dayRef=col(hours)+total;
-      const night=times.reduce((n,t)=>n+dayShifts.filter(s=>s&&s.start<=t&&s.end>t&&s.positions[t]==='night').length/2,0);
-      const nightExpr=count?'COUNTIF(E'+emp+':'+col(last)+(total-1)+',"NGH")/2':'0';
-      for (const [j,label,value,expr] of [
-        [0,'Часы',dayHours,dayRef],
-        [1,'GSPH',dayHours&&daily.length?values[1]/dayHours:'—','IF(OR('+dayRef+'=0,'+daily.length+'=0),"—",'+col(shiftCol)+(top+3)+'/'+dayRef+')'],
-        [2,'SPMH',dayHours&&daily.length?values[0]/dayHours:'—','IF(OR('+dayRef+'=0,'+daily.length+'=0),"—",'+col(shiftCol)+(top+2)+'/'+dayRef+')'],
-        [3,'Ночь',night,nightExpr],
-        [4,'День',dayHours-night,dayRef+'-'+col(shiftCol)+(top+7)]
-      ]) {
-        const row=top+4+j;
-        put(grid,row,position,label,light,true);
-        put(grid,row,shiftCol,formula(expr,value),blue,true).numFmt='0.0';
-        if (j<3) {
-          const linked=()=>formula(address(row,shiftCol),value);
-          band(result,summaryEnd+j+1,out,out+1,linked(),light).numFmt='0.0';
-          plan.getCell(count+3+[0,2,1][j],index+3).value=linked();
-        }
-      }
-      band(grid,stats,1,shiftCol,'Одна ячейка = 30 минут. Выберите код позиции из списка. Delete убирает полчаса. «Без смены» применяется, если вся строка пуста.',yellow);
-      band(grid,stats+1,1,shiftCol,'Красный минус — не хватает людей. «Разрыв!» — проверьте пустые ячейки внутри смены. Правки в файле не публикуются в боте.',light);
+      band(grid,stats+1,1,shiftCol,'Пустая ячейка — не работает. «Разрыв!» — проверьте часы внутри смены. Правки в Excel не публикуются в боте.',light);
       if (index<6) grid.getRow(stats+1).addPageBreak();
       else grid.pageSetup.printArea='A1:'+col(shiftCol)+(stats+1);
     });
@@ -238,13 +226,7 @@
       const sum=shifts.filter(s=>String(s.employeeId)===String(e.employee_profile_id)).reduce((n,s)=>n+(s.end-s.start)/60,0);
       plan.getCell(i+3,10).value=formula('SUM('+refs.join(',')+')',sum);
     });
-    coverage.forEach((entry,i)=>{
-      const link=lookup.get(entry.day+':'+entry.start+':'+entry.role),r=i+2;
-      detail.getCell(r,4).value=formula(link.need,entry.needed);
-      detail.getCell(r,5).value=formula(count?'COUNTIF('+link.staff+',"'+link.code+'")':'0',entry.assigned);
-      detail.getCell(r,6).value=formula('MAX(D'+r+'-E'+r+',0)',entry.missing);
-      detail.getCell(r,7).value=formula('MAX(E'+r+'-D'+r+',0)',entry.excess);
-    });
+
   }
   root.BK8PlannerExcel={addSheets};
   if(typeof module!=='undefined') module.exports=root.BK8PlannerExcel;

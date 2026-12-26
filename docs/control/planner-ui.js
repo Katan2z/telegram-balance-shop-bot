@@ -346,7 +346,8 @@
       row.height=28;
       P.DAYS.forEach((day,i)=>{if(!rows.some(s=>s.day===day))row.getCell(i+3).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFE4CE'}};});
     }
-    coverage.addRow(['День','Время','Позиция','Нужно','Назначено','Дефицит','Избыток','Норматив']);const {d,r}=report();r.coverage.forEach(x=>coverage.addRow([labels[P.DAYS.indexOf(x.day)],P.clock(x.start),P.ROLES[x.role],x.needed,x.assigned,x.missing,x.excess,x.normEstimated?'Приблизительно: выше проверенного диапазона':'В пределах настроенных нормативов']));
+    const {d}=report();
+    coverage.addRow(['День','Время','Нужно, ч','Назначено, ч','Дефицит, ч','Избыток, ч','Норматив']);
     inputs.addRow(['День','Время','Выручка база','Выручка итог','Чеки','Поправка %','Источник чеков','Норматив']);d.slots.forEach(x=>inputs.addRow([labels[P.DAYS.indexOf(x.day)],P.clock(x.start),x.baseRevenue,x.revenue,x.checks,x.percent,x.source,x.normEstimated?'Последний известный норматив; людей может потребоваться больше':'В пределах настроенных нормативов']));
     for(const [label,key] of [['Часы','hours'],['SPMH','spmh'],['GSPH','gsph']])schedule.addRow(['',label,...P.DAYS.map(day=>dayTotals(day,d.slots)[key])]);
     for(const sheet of wb.worksheets){
@@ -361,7 +362,7 @@
     schedule.getColumn(1).numFmt='0';schedule.getColumn(10).numFmt='0.0';
     schedule.pageSetup.printArea=`A1:L${schedule.rowCount}`;
     if(!window.BK8PlannerExcel)throw Error('Модуль расписания Excel не загрузился. Обновите страницу.');
-    window.BK8PlannerExcel.addSheets(wb,state,P,d.slots,r.coverage);
+    window.BK8PlannerExcel.addSheets(wb,state,P,d.slots,labels);
     const url=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=url;a.download=`BK8-${state.week}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   async function mount(root,preview=false,week=monday()) {
