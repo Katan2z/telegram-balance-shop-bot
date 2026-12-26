@@ -222,6 +222,10 @@
   }
   resetReport();
   reset();
+  if (location.search && !productionMode) {
+    state('error','Ошибка данных','Некорректные данные этикетки. Вернитесь в калькулятор и нажмите «Печать» ещё раз.');
+    connect.hidden = true;
+  }
   if (!supported) {
     state('error','Нет доступа','На этой странице Bluetooth недоступен. Откройте ссылку в Google Chrome на Android, а не внутри Telegram.');
     connect.hidden = true;
