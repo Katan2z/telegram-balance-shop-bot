@@ -12,13 +12,13 @@ test('encodes a 30x20 mm raster label and selected copy count', () => {
     getContext: () => ({getImageData: () => ({data: pixels})})
   };
   const job = encodeRasterJob(canvas, 4);
-  const prefix = Buffer.from('SIZE 30 mm,20 mm\\r\\nCLS\\r\\nBITMAP 0,0,30,160,0,');
+  const prefix = Buffer.from('SIZE 30 mm,20 mm\r\nCLS\r\nBITMAP 0,0,30,160,0,');
   assert.ok(job instanceof Uint8Array);
   assert.equal(Buffer.from(job.slice(0,prefix.length)).toString(),prefix.toString());
   assert.equal(job[prefix.length],127);
   assert.equal(job[prefix.length + 29],254);
-  assert.equal(Buffer.from(job.slice(-12)).toString(),'\\r\\nPRINT 1,4\\r\\n');
-  assert.equal(job.length,prefix.length + 4800 + 12);
+  assert.equal(Buffer.from(job.slice(-13)).toString(),'\r\nPRINT 1,4\r\n');
+  assert.equal(job.length,prefix.length + 4800 + 13);
 });
 
 test('rejects unsupported sizes and copy counts', () => {
