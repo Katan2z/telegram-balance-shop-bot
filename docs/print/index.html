@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#391b12">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>BK8 Print — тест RP215</title>
+  <title>BK8 Print — этикетки RP215</title>
   <link rel="icon" href="../control/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="print.css">
   <script defer src="rp215.js"></script>
@@ -37,8 +37,8 @@
       </div>
       <div class="controls">
         <div class="model">RONGTA RP215</div>
-        <h1 id="title">Пробная печать</h1>
-        <p id="message" role="status">Включите принтер и Bluetooth на телефоне. В списке выберите только свой RP215.</p>
+        <h1 id="title">Печать этикеток</h1>\n        <div id="labelInfo" class="label-info" hidden></div>
+        <p id="message" role="status">Включите принтер и Bluetooth на телефоне. В списке выберите свой RP215.</p>
         <div id="device" hidden>
           <span>Выбрано</span>
           <strong id="name" dir="auto"></strong>
@@ -50,7 +50,7 @@
           </svg>
           <span id="connectTitle">Выбрать принтер</span>
         </button>
-        <button id="print" hidden disabled>Напечатать 1 этикетку</button>
+        <label id="countControl" class="count-control" hidden>Количество этикеток <input id="count" type="number" min="1" max="100" step="1" value="1"></label>\n        <button id="print" hidden disabled>Напечатать этикетки</button>
         <button id="disconnect" class="secondary" hidden>Отключить</button>
         <noscript>Для проверки включите JavaScript в Chrome.</noscript>
       </div>
@@ -67,7 +67,7 @@
       <button id="copy" class="secondary">Скопировать отчёт</button>
       <span role="status" id="copyResult"></span>
     </details>
-    <footer>Тест работает на этом устройстве. Сервер и вход в BK8 не нужны.</footer>
+    <footer>Печать выполняется напрямую с этого устройства. Сервер и вход в BK8 не нужны.</footer>
   </main>
 </body>
 </html>
