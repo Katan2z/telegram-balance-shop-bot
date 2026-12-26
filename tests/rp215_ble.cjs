@@ -5,18 +5,19 @@ const {createSession} = require('../docs/print/rp215.js');
 const service = '0000ff00-0000-1000-8000-00805f9b34fb';
 const channel = '0000ff02-0000-1000-8000-00805f9b34fb';
 
-function printer({uuid=channel, response=true, failAt=0}={}) {
+function printer({uuid=channel, response=true, failAt=0, maxChunk=180}={}) {
   const packets=[], logs=[];
   const device = new EventTarget();
   device.name='RP215-Test';
   const write = async bytes => {
+    if (bytes.length > maxChunk) throw new DOMException('Packet too large','InvalidModificationError');
     packets.push(Buffer.from(bytes));
     if (packets.length === failAt) throw new DOMException('Lost','NetworkError');
   };
   const writer = {
     uuid, properties:{write:response,writeWithoutResponse:true},
     writeValueWithResponse:response ? write : assert.fail,
-    writeValueWithoutResponse:response ? assert.fail : write
+    writeValueWithoutResponse:write
   };
   const other = {uuid:'unrelated',properties:{write:true},writeValueWithResponse:assert.fail};
   const server = device.gatt = {
@@ -47,7 +48,8 @@ for (const response of [true,false]) {
     await assert.rejects(session.printOne(),{name:'InvalidStateError'});
     await printing;
     await assert.rejects(session.printOne(),{name:'InvalidStateError'});
-    assert.ok(packets.every(chunk=>chunk.length<=20 && chunk.length>0));
+    assert.ok(packets.every(chunk=>chunk.length<=180 && chunk.length>0));
+    assert.ok(packets.length < 35, 'fast BLE mode should use substantially fewer packets');
     const job=Buffer.concat(packets).toString('ascii');
     assert.match(job,/^SIZE 30 mm,20 mm\r\nCLS\r\n/);
     assert.ok(job.includes('"BK8 PRINT"'));
@@ -66,12 +68,12 @@ test('unknown writer never receives data',async()=>{
   assert.equal(packets.length,0);
 });
 test('failed packet is not retried',async()=>{
-  const {session,packets,server}=printer({failAt:2});
+  const {session,packets,server}=printer({failAt:1});
   await session.connect(()=>{});
   await assert.rejects(session.printOne(),{name:'NetworkError'});
   assert.equal(server.connected,false);
   await assert.rejects(session.printOne());
-  assert.equal(packets.length,2);
+  assert.equal(packets.length,1);
 });
 test('disconnection stops further writes',async()=>{
   const {session,packets,server,disconnects}=printer();
@@ -94,4 +96,14 @@ test('closing a pending connection releases it even if it completes later',async
   await assert.rejects(pending);
   assert.equal(server.connected,false);
   assert.equal(packets.length,0);
+});
+
+test('falls back to 20-byte packets when printer rejects larger BLE writes',async()=>{
+  const {session,packets}=printer({maxChunk:20});
+  await session.connect(()=>{});
+  await session.printOne();
+  assert.ok(packets.every(chunk=>chunk.length<=20 && chunk.length>0));
+  const job=Buffer.concat(packets).toString('ascii');
+  assert.match(job,/^SIZE 30 mm,20 mm\r\nCLS\r\n/);
+  assert.ok(job.endsWith('\r\nPRINT 1,1\r\n'));
 });

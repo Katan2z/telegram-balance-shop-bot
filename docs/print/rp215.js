@@ -44,13 +44,14 @@
       log('Запись: ' + (writable.map(c => c.uuid).join(', ') || 'нет'));
       const channel = writable.find(c => c.uuid === writeId);
       if (!channel) continue;
-      if (channel.properties.write && channel.writeValueWithResponse) {
-        log('Канал: ' + writeId + ' (с ответом)');
-        return bytes => channel.writeValueWithResponse(bytes);
-      }
+      // Prefer write-without-response when available: it avoids a BLE round trip per packet.
       if (channel.properties.writeWithoutResponse && channel.writeValueWithoutResponse) {
-        log('Канал: ' + writeId + ' (без ответа)');
-        return bytes => channel.writeValueWithoutResponse(bytes);
+        log('Канал: ' + writeId + ' (быстрая запись без ответа)');
+        return {write: bytes => channel.writeValueWithoutResponse(bytes), fast: true};
+      }
+      if (channel.properties.write && channel.writeValueWithResponse) {
+        log('Канал: ' + writeId + ' (запись с ответом)');
+        return {write: bytes => channel.writeValueWithResponse(bytes), fast: false};
       }
     }
     throw new DOMException('No supported printer channel','NotSupportedError');
@@ -123,14 +124,24 @@
       used = true;
       const bytes = payload instanceof Uint8Array ? payload : new TextEncoder().encode(job);
       let sent = 0;
+      let packetSize = write.fast ? 180 : 20;
       try {
-        // 20-byte ATT payload fits the default BLE MTU. No concurrent writes or retries.
+        // Larger no-response packets reduce BLE overhead. Fall back to the safe
+        // default ATT payload only when the first packet is rejected as too large.
         while (sent < bytes.length) {
           checkConnection();
-          const packet = bytes.slice(sent,sent+20);
-          await deadline(write(packet),5000);
+          const packet = bytes.slice(sent,sent+packetSize);
+          try {
+            await deadline(write.write(packet),5000);
+          } catch (error) {
+            if (sent === 0 && packetSize > 20 && error.name === 'InvalidModificationError') {
+              packetSize = 20;
+              log('Принтер ограничил размер пакета; используем совместимый режим.');
+              continue;
+            }
+            throw error;
+          }
           sent += packet.length;
-          if (sent < bytes.length) await new Promise(resolve => setTimeout(resolve,40));
         }
         checkConnection();
       } catch (error) {
