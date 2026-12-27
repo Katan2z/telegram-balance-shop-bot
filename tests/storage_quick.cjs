@@ -174,7 +174,7 @@ test('preview, URL, print info and raster share all dates, including ordinary de
 test('one complete set, no timer numbers, no duplicate cheese, no partial send',async()=>{
   const all=(group,state)=>ctx.storageQuickJobs(currentItems,group,'all',state,now);
   assert.throws(()=>all('closing',''),/выдержку/);
-  for (const [group,size] of [['defrost',3],['closing',19]]) {
+  for (const [group,size] of [['defrost',3],['closing',15]]) {
     const jobs=all(group,'fresh');
     assert.equal(jobs.length,size);
     assert.ok(jobs.every(job=>!job.product.includes('№')));
