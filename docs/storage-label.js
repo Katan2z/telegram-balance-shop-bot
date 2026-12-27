@@ -21,7 +21,7 @@
       rows.push({label, date, value:format(date), kind});
     }
     add('Начало', 0, 'start');
-    if (hold != null) add('Выдержка до', hold, 'ready');
+    if (hold != null && hold !== ready) add('Выдержка до', hold, 'ready');
     if (ready != null) add(mode.readyLabel || 'После дефроста', ready, 'ready');
     add(mode.endLabel || 'Годно до', hours, 'expire');
     return rows;

@@ -37,12 +37,13 @@ test('two jalapeño conditions never share the wrong shelf life or add an extra 
   const imported={name:'Халапеньо',productionVariants:Array.from(ctx.storageProductionVariants(legacy)).reverse()};
   for (const rows of [[legacy],[legacy,imported]]) {
     const brine=close('jalapeno-brine','',rows);
-    assert.deepEqual(times(brine),['08:00, 01.01','09:00, 01.01','09:00, 01.01','20:00, 01.01']);
+    assert.deepEqual(times(brine),['08:00, 01.01','09:00, 01.01','20:00, 01.01']);
+    assert.equal(brine.rows[1].label,'Использовать с');
     assert.equal(brine.mode.hours,12);
     assert.equal(brine.mode.readyHours,1);
     assert.equal(brine.mode.temperingHours,1);
     assert.throws(()=>close('jalapeno-dry','',rows),/выдержку/);
-    assert.deepEqual(times(close('jalapeno-dry','fresh',rows)),['08:00, 01.01','09:00, 01.01','09:00, 01.01','10:00, 01.01']);
+    assert.deepEqual(times(close('jalapeno-dry','fresh',rows)),['08:00, 01.01','09:00, 01.01','10:00, 01.01']);
     assert.deepEqual(times(close('jalapeno-dry','held',rows)),['08:00, 01.01','10:00, 01.01']);
   }
 });
