@@ -7,7 +7,7 @@ const storageQuickGroups = {
   ],
   closing: [
     {key:'sauce', label:'Соус', timers:[{at:9, hours:24, custom:true}]},
-    {key:'sauce-temper', label:'Темперирование соуса', timers:[{at:9, hours:24, hold:1, custom:true}]},
+    {key:'sauce-temper', label:'Темперирование соуса', timers:[{at:9, hours:24, hold:1, custom:true, product:'Соус'}]},
     {key:'parmesan-tube', label:'Пармезан', timers:[{at:9, hours:12, custom:true, product:'Пармезан'}]},
     {key:'parmesan-temper', label:'Темперирование Пармезана', timers:[{at:9, hours:12, hold:1, custom:true, product:'Пармезан'}]},
     {key:'jalapeno-brine', label:'Халапеньо с рассолом', names:['Халапеньо','Халапеньо (Oliveto)']},
