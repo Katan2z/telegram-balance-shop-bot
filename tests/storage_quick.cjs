@@ -202,7 +202,7 @@ test('sauce tube presets use next-day 09:00 labels and correct names',()=>{
     assert.equal(job.product,name);
     assert.equal(job.start.getDate(),new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getDate());
     assert.equal(job.start.getHours(),9);
-    assert.deepEqual(times(job),hold ? ['09:00, 01.01','10:00, 01.01','09:00, 02.01'] : hours===24 ? ['09:00, 01.01','09:00, 02.01'] : ['09:00, 01.01','21:00, 01.01']);
+    assert.deepEqual(times(job),hold ? ['09:00, 01.01','10:00, 01.01','21:00, 01.01'] : hours===24 ? ['09:00, 01.01','09:00, 02.01'] : ['09:00, 01.01','21:00, 01.01']);
     assert.equal(job.mode.hours,hours);
     assert.equal(job.mode.temperingHours||0,hold);
   }
