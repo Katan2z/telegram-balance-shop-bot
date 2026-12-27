@@ -174,7 +174,7 @@ test('preview, URL, print info and raster share all dates, including ordinary de
 test('one complete set, no timer numbers, no duplicate cheese, no partial send',async()=>{
   const all=(group,state)=>ctx.storageQuickJobs(currentItems,group,'all',state,now);
   assert.throws(()=>all('closing',''),/выдержку/);
-  for (const [group,size] of [['defrost',3],['closing',15]]) {
+  for (const [group,size] of [['defrost',3],['closing',19]]) {
     const jobs=all(group,'fresh');
     assert.equal(jobs.length,size);
     assert.ok(jobs.every(job=>!job.product.includes('№')));
@@ -188,6 +188,22 @@ test('one complete set, no timer numbers, no duplicate cheese, no partial send',
     assert.equal(sent[0].length,size*2);
     url.searchParams.set('size',size-1);
     assert.equal(printPage(url).elements.connect.disabled,true);
+  }
+});
+test('sauce tube presets use next-day 09:00 labels and correct names',()=>{
+  const cases=[
+    ['sauce','Соус',24,0],
+    ['sauce-temper','Соус',24,1],
+    ['parmesan-tube','Пармезан',12,0],
+    ['parmesan-temper','Пармезан',12,1]
+  ];
+  for (const [key,name,hours,hold] of cases) {
+    const [job]=ctx.storageQuickJobs(currentItems,'closing',key,'',now);
+    assert.equal(job.product,name);
+    assert.equal(job.start.getDate(),new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getDate());
+    assert.equal(job.start.getHours(),9);
+    assert.equal(job.mode.hours,hours);
+    assert.equal(job.mode.temperingHours||0,hold);
   }
 });
 test('both launchers open the same job, blocking unavailable catalog',()=>{
