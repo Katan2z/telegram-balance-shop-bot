@@ -157,7 +157,9 @@ function storageBuildQuickPrint() {
       <button type="button" data-quick-group="defrost" aria-expanded="false" aria-controls="storageQuickEditor">
         <span>Сегодня · 20:00</span>Быстрая печать разморозки</button>
       <button type="button" data-quick-group="closing" aria-expanded="false" aria-controls="storageQuickEditor">
-        <span>На завтра</span>Таймеры на закрытие</button>
+        <span>На завтра · 08:00</span>Таймеры на закрытие</button>
+      <button type="button" data-quick-group="tube" aria-expanded="false" aria-controls="storageQuickEditor">
+        <span>На завтра · 09:00</span>Таймеры на тубы</button>
     </div>
     <div id="storageQuickEditor" hidden>
       <label for="storageQuickProduct">Продукт</label>
