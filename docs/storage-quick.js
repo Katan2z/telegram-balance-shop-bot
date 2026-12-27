@@ -6,6 +6,10 @@ const storageQuickGroups = {
     {key:'buns', label:'Булочки в ассортименте'}
   ],
   closing: [
+    {key:'sauce', label:'Соус', timers:[{at:9, hours:24, custom:true}]},
+    {key:'sauce-temper', label:'Темперирование соуса', timers:[{at:9, hours:24, hold:1, custom:true, product:'Соус'}]},
+    {key:'parmesan-tube', label:'Пармезан', timers:[{at:9, hours:12, custom:true, product:'Пармезан'}]},
+    {key:'parmesan-temper', label:'Темперирование Пармезана', timers:[{at:9, hours:12, hold:1, custom:true, product:'Пармезан'}]},
     {key:'jalapeno-brine', label:'Халапеньо с рассолом', names:['Халапеньо','Халапеньо (Oliveto)']},
     {key:'jalapeno-dry', label:'Халапеньо без рассола', names:['Халапеньо','Халапеньо (Oliveto)']},
     {key:'tomato', label:'Томаты', names:['Помидоры нарезанные'], timers:[
@@ -123,8 +127,12 @@ function storageQuickJobs(items, group, key, dryState, now = new Date(), selecti
   const jobs = [];
   for (const [index,timer] of (entry.timers || [{}]).entries()) {
     if (paired && selection !== 'both' && selection !== String(index + 1)) continue;
-    const item = storageQuickItem(timer.name ? {label:timer.name} : entry, items);
-    const mode = storageQuickMode(item, group, key, dryState, paired && index === 0);
+    const item = timer.custom ? {name: timer.product || 'Соус'} : storageQuickItem(timer.name ? {label:timer.name} : entry, items);
+    const mode = timer.custom
+      ? {id:'production', label: timer.hold ? 'Темперирование' : 'Хранение', hours:timer.hours,
+          temperingHours:timer.hold || null, readyHours:timer.hold || null,
+          readyLabel:timer.hold ? 'Использовать с' : null, endLabel:'Списать до'}
+      : storageQuickMode(item, group, key, dryState, paired && index === 0);
     if (timer.hours && (mode.hours !== timer.hours || (mode.temperingHours ?? 0) !== (timer.hold ?? 0))) {
       throw new Error(entry.label + ': срок в каталоге не совпадает с таймером №' + (index+1) +
         '. Проверьте каталог перед печатью.');
