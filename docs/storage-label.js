@@ -27,20 +27,52 @@
     return rows;
   }
 
-  function url(base, product, start, mode, count) {
+  const fields = ['hours','temperingHours','readyHours','readyLabel','endLabel'];
+  function label({product, start, mode}) {
     stages(start, mode);
-    if (!product.trim() || !Number.isInteger(count) || count < 1 || count > 100)
-      throw new Error('Выберите продукт и укажите от 1 до 100 этикеток.');
+    if (!product.trim()) throw new Error('Выберите продукт.');
+    const data = {product, start:start.toISOString(), mode:mode.title};
+    for (const key of fields) if (mode[key] != null) data[key] = mode[key];
+    return data;
+  }
+
+  function checkCount(count) {
+    if (!Number.isInteger(count) || count < 1 || count > 100)
+      throw new Error('Укажите от 1 до 100 копий.');
+  }
+
+  function url(base, jobs, count) {
+    checkCount(count);
     const target = new URL('print/index.html', base);
     const params = target.searchParams;
-    params.set('product', product);
-    params.set('start', start.toISOString());
     params.set('count', String(count));
-    params.set('mode', mode.title);
-    for (const key of ['hours','temperingHours','readyHours','readyLabel','endLabel']) {
-      if (mode[key] != null) params.set(key, String(mode[key]));
-    }
+    if (jobs.length === 1) {
+      // Preserve the single-label URL used by the manual calculator and older links.
+      for (const [key,value] of Object.entries(label(jobs[0]))) params.set(key, String(value));
+    } else if (jobs.length === 2) {
+      // An older print page must reject this link, not silently print just half a set.
+      params.set('pair', JSON.stringify(jobs.map(label)));
+    } else throw new Error('Выберите один или два таймера.');
     return target.href;
   }
-  root.BK8Label = {format, stages, url};
+
+  function read(params) {
+    checkCount(Number(params.get('count') ?? 1));
+    const paired = params.has('pair');
+    const data = paired ? JSON.parse(params.get('pair')) : [Object.fromEntries(params)];
+    if (!Array.isArray(data) || data.length !== (paired ? 2 : 1) ||
+        (paired && (params.has('product') || params.getAll('pair').length !== 1))) {
+      throw new Error('Проверьте оба таймера.');
+    }
+    return data.map(item => {
+      if (typeof item?.product !== 'string' || !item.product.trim() || typeof item.start !== 'string')
+        throw new Error('Проверьте продукт и дату.');
+      const mode = {};
+      for (const key of fields) {
+        if (item[key] != null) mode[key] = key.endsWith('Label') ? String(item[key]) : Number(item[key]);
+      }
+      return {product:item.product.trim(), rows:stages(new Date(item.start), mode)};
+    });
+  }
+  root.BK8Label = {format, stages, url, read};
 })(globalThis);

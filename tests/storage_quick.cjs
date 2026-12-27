@@ -9,11 +9,12 @@ for (const name of ['storage-times','storage-label','storage-calculator','storag
 }
 const items = ctx.window.STORAGE_ITEMS;
 const now = new Date(2026,11,31,23,59,59,999);
-const close = (key,condition,rows=items) => ctx.storageQuickJob(rows,'closing',key,condition,now);
-const thaw = (key,rows=items) => ctx.storageQuickJob(rows,'defrost',key,'',now);
+const pair = (key,rows=items,which='both',date=now) => ctx.storageQuickJobs(rows,'closing',key,'',date,which);
+const close = (key,condition,rows=items) => ctx.storageQuickJobs(rows,'closing',key,condition,now,'2')[0];
+const thaw = (key,rows=items) => ctx.storageQuickJobs(rows,'defrost',key,'',now)[0];
 const times = job => Array.from(job.rows,row=>row.value);
 const catalog = name => items.find(i=>i.name===name);
-const link = (job,count=1) => new URL(ctx.BK8Label.url('https://example.test/shop/',job.product,job.start,job.mode,count));
+const link = (job,count=1) => new URL(ctx.BK8Label.url('https://example.test/shop/',Array.isArray(job)?job:[job],count));
 
 test('local dates are calendar dates before/after 20:00, month end, leap day and New Year',()=>{
   for (const [year,month,day] of [[2026,11,31],[2026,0,31],[2028,1,28],[2028,1,29],[2026,2,29],[2026,9,25]]) {
@@ -45,18 +46,41 @@ test('two jalapeño conditions never share the wrong shelf life or add an extra 
     assert.deepEqual(times(close('jalapeno-dry','held',rows)),['08:00, 01.01','10:00, 01.01']);
   }
 });
-test('production conditions use catalog durations for each product',()=>{
-  assert.deepEqual(times(close('salad')),['08:00, 01.01','09:00, 01.01','10:00, 01.01','11:00, 01.01']);
-  assert.deepEqual(times(close('onion')),['08:00, 01.01','09:00, 01.01','11:00, 01.01']);
-  for (const [key,end] of Object.entries({cucumber:'08:00, 02.01',tomato:'11:00, 01.01',cheddar:'10:00, 01.01',
-    hohland:'10:00, 01.01',parmesan:'12:00, 01.01',crispy:'16:00, 01.01'})) {
-    assert.deepEqual(times(close(key)),['08:00, 01.01',end]);
+const currentOnion = {...catalog('Лук нарезанный'),name:'Лук нарезанный полукольцами',prepHours:16,prepRaw:'ТД = 16 часов'};
+const currentItems = [...items,currentOnion];
+const expectedPairs = {
+  tomato:[['09:00, 01.01','21:00, 01.01'],['10:00, 01.01','13:00, 01.01']],
+  salad:[['08:00, 01.01','20:00, 01.01'],['08:00, 01.01','09:00, 01.01','11:00, 01.01']],
+  onion:[['08:00, 01.01','00:00, 02.01'],['08:00, 01.01','09:00, 01.01','11:00, 01.01']],
+  crispy:[['10:00, 01.01','18:00, 01.01']],
+  cheddar:[['10:00, 01.01','22:00, 01.01'],['10:00, 01.01','12:00, 01.01']],
+  hohland:[['10:00, 01.01','22:00, 01.01'],['10:00, 01.01','12:00, 01.01']],
+  parmesan:[['10:00, 01.01','22:00, 01.01'],['10:00, 01.01','14:00, 01.01']],
+  cucumber:[['09:00, 01.01','09:00, 02.01'],['09:00, 01.01','09:00, 02.01']]
+};
+test('closing presets use next-day starts, separate preparation and production, and calendar rollover',()=>{
+  for (const [key,expected] of Object.entries(expectedPairs)) {
+    const jobs=pair(key,currentItems);
+    assert.deepEqual(Array.from(jobs,times),expected,key);
+    assert.equal(new Set(jobs.map(j=>j.product)).size,jobs.length);
+    jobs.forEach((job,i)=>{
+      const selected=pair(key,currentItems,String(i+1));
+      assert.equal(selected.length,1);
+      assert.equal(selected[0].product,job.product);
+      assert.deepEqual(times(selected[0]),expected[i]);
+      assert.equal(selected[0].start.getFullYear(),2027);
+    });
   }
-  const combined={name:'Сыр ломтики Хохланд/Чеддер',productionVariants:[{label:'ТД = 90 минут',hours:1.5}]};
-  assert.deepEqual(times(close('cheddar','',[combined])),['08:00, 01.01','09:30, 01.01']);
-  const changed={name:'Салат Айсберг',productionVariants:[{hours:3,label:'ТД = 3 часа (включая 1 час время выдержки)'}]};
-  assert.deepEqual(times(close('salad','',[changed])),times(close('salad')));
+  assert.deepEqual(times(pair('onion',currentItems,'1',new Date(2026,11,30))[0]),['08:00, 31.12','00:00, 01.01']);
+  assert.deepEqual(times(pair('cucumber',items,'2',new Date(2028,1,28))[0]),['09:00, 29.02','09:00, 01.03']);
+  const cheese={name:'Сыр ломтики Хохланд/Чеддер',prepHours:12,prepRaw:'ТД = 12 часов',productionVariants:[{label:'ТД = 2 часа',hours:2}]};
+  assert.deepEqual(Array.from(pair('cheddar',[cheese]),times),expectedPairs.cheddar);
+  assert.throws(()=>pair('onion'),/не совпадает/); // old embedded 18h is not the 16h preset
+  assert.deepEqual(times(close('onion')),expectedPairs.onion[1]);
+  assert.throws(()=>pair('tomato',[catalog('Помидоры нарезанные')]),/Нет продукта/);
+  assert.throws(()=>pair('cucumber',[{...catalog('Огурцы маринованные'),prepRaw:'ТД = 24 часа (без рассола)'}]),/первого таймера/);
 });
+
 test('missing, ambiguous and inconsistent conditions do not produce a quick label',()=>{
   const buns=catalog('Булочки в ассортименте');
   assert.throws(()=>thaw('buns',[]),/Нет продукта/);
@@ -78,20 +102,50 @@ test('missing, ambiguous and inconsistent conditions do not produce a quick labe
 
 // Run the real print page script with a recording canvas. This same canvas is encoded for the RP215.
 function printPage(url) {
-  const elements={},lines=[];
+  const elements={},lines=[],sent=[];
   function element(id) {
-    return elements[id] ||= {value:'',textContent:'',dataset:{},classList:{toggle(){}},addEventListener(){},
+    return elements[id] ||= {value:'',textContent:'',dataset:{},classList:{toggle(){}},
+      setAttribute(){},appendChild(){},addEventListener(type,fn){this[type]=fn;},
       querySelector:selector=>element(id+selector)};
   }
-  element('labelPreview').getContext=()=>({
+  element('secondCanvas').getContext=element('labelPreview').getContext=()=>({
     fillRect(){},measureText(text){return {width:text.length*Number(this.font.match(/\d+/)[0])*0.52};},
     fillText:(line,x,y)=>{assert.ok(x>=0 && y<160);lines.push(line);}
   });
-  const page={document:{getElementById:element},window:{isSecureContext:true,BK8Print:{},addEventListener(){}},
+  const BK8Print={
+    createSession:()=>({connect:async selected=>selected('RP215'),printOne:async data=>sent.push([...data])}),
+    encodeRasterJob:(canvas,count)=>[canvas===element('labelPreview')?1:2,count]
+  };
+  const page={document:{getElementById:element,createElement:()=>element('secondCanvas')},window:{isSecureContext:true,BK8Print,addEventListener(){}},BK8Print,
     navigator:{bluetooth:{requestDevice(){}}},URLSearchParams,location:url,Date,BK8Label:ctx.BK8Label};
   vm.runInNewContext(fs.readFileSync('docs/print/print.js','utf8'),page);
-  return {elements,lines};
+  return {elements,lines,sent};
 }
+test('paired timers draw both layouts, print once with identical copy counts, never accept a partial set',async()=>{
+  for (const [key,expected] of Object.entries(expectedPairs)) {
+    if (expected.length !== 2) continue;
+    const jobs=pair(key,currentItems);
+    const url=link(jobs,3);
+    const {elements,lines,sent}=printPage(url);
+    jobs.forEach((job,i)=>{
+      const info=i?'secondInfo':'labelInfo';
+      assert.equal(elements[info+'strong'].textContent,job.product);
+      const labels=Array.from(job.rows,row=>row.label+': '+row.value);
+      assert.equal(elements[info+'span'].textContent,labels.join('\n'));
+      for (const label of labels) assert.ok(lines.includes(label));
+    });
+    await elements.connect.click();
+    assert.match(elements.print.textContent,/6 шт/);
+    await Promise.all([elements.print.click(),elements.print.click()]);
+    assert.deepEqual(sent,[[1,3,2,3]]);
+    const malformed=JSON.parse(url.searchParams.get('pair'));
+    malformed[1].hours=-1;
+    url.searchParams.set('pair',JSON.stringify(malformed));
+    assert.equal(printPage(url).elements.connect.disabled,true);
+    url.searchParams.set('pair',JSON.stringify(malformed.slice(0,1)));
+    assert.equal(printPage(url).elements.connect.disabled,true);
+  }
+});
 test('preview, URL, print info and raster share all dates, including ordinary defrost',()=>{
   const tortilla = catalog('Тортилья 9"');
   const mode=ctx.storageModesForItem(tortilla).find(m=>m.id==='defrost');
@@ -110,15 +164,15 @@ test('preview, URL, print info and raster share all dates, including ordinary de
     assert.equal(elements.connect.hidden,false);
   }
   const bad=link(close('salad'));
-  bad.searchParams.set('readyHours','4');
+  bad.searchParams.set('temperingHours','4');
   assert.equal(printPage(bad).elements.connect.disabled,true);
-  bad.searchParams.set('readyHours','2');
+  bad.searchParams.set('temperingHours','1');
   bad.searchParams.set('product','Я'.repeat(1000));
   assert.equal(printPage(bad).elements.connect.disabled,true);
 });
 test('both launchers open the same job, blocking unavailable catalog',()=>{
   const job=close('jalapeno-brine');
-  const open=()=>ctx.storageOpenPrint(job.product,job.start,job.mode,3);
+  const open=()=>ctx.storageOpenPrint([job],3);
   const urls=[];
   ctx.window.location={href:'https://example.test/shop/'};
   ctx.window.open=(url,target,features)=>{assert.equal(target,'_blank');assert.equal(features,'noopener');urls.push(url);};

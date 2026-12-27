@@ -5,25 +5,14 @@
   const message = byId('message'), verify = byId('verify'), confirm = byId('confirm');
   const report = byId('report'), copyResult = byId('copyResult');
   const params = new URLSearchParams(location.search);
-  const product = (params.get('product') || '').trim();
-  const start = new Date(params.get('start') || '');
-  const hours = Number(params.get('hours'));
-  const readyHours = params.has('readyHours') ? Number(params.get('readyHours')) : null;
-  const temperingHours = params.has('temperingHours') ? Number(params.get('temperingHours')) : null;
-  const readyLabel = (params.get('readyLabel') || 'После дефроста').trim();
-  const endLabel = (params.get('endLabel') || 'Годно до').trim();
+  const productionMode = !!location.search;
   const requestedCount = Number(params.get('count') ?? 1);
-  const productionMode = Boolean(product && params.has('start') && Number.isFinite(start.getTime()) &&
-    Number.isFinite(hours) && hours > 0 &&
-    (readyHours === null || (Number.isFinite(readyHours) && readyHours > 0)) &&
-    (temperingHours === null || (Number.isFinite(temperingHours) && temperingHours > 0)) &&
-    Number.isInteger(requestedCount) && requestedCount >= 1 && requestedCount <= 100);
+  const canvases = [byId('labelPreview')];
   const supported = window.isSecureContext && !!navigator.bluetooth?.requestDevice && !!window.BK8Print;
   let session = null;
   let phase = 'idle';
 
-  function drawLabel(dateLines) {
-    const canvas = byId('labelPreview');
+  function drawLabel(canvas, product, dateLines) {
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#fff';
     ctx.fillRect(0,0,240,160);
@@ -147,7 +136,7 @@
       print.hidden = disconnect.hidden = false;
       byId('countControl').hidden = !productionMode;
       byId('count').value = String(requestedCount);
-      print.textContent = productionMode ? 'Напечатать ' + requestedCount + ' этикеток' : 'Напечатать тестовую этикетку';
+      print.textContent = productionMode ? 'Напечатать · ' + (requestedCount * canvases.length) + ' шт.' : 'Напечатать тестовую этикетку';
       print.disabled = !verify.hidden;
       state('ok','Подключено',productionMode
         ? 'Проверьте название продукта, срок годности и количество. Затем запустите печать.'
@@ -158,7 +147,7 @@
   });
   byId('count').addEventListener('input',() => {
     const count = Number(byId('count').value);
-    print.textContent = 'Напечатать ' + (Number.isInteger(count) ? count : '…') + ' этикеток';
+    print.textContent = 'Напечатать · ' + (Number.isInteger(count) ? count * canvases.length : '…') + ' шт.';
     print.disabled = phase !== 'ready' || !Number.isInteger(count) || count < 1 || count > 100 ||
       (!verify.hidden && !confirm.checked);
   });
@@ -173,9 +162,16 @@
     phase = 'printing';
     print.disabled = true;
     disconnect.hidden = verify.hidden = true;
-    state('busy','Отправка','Не закрывайте вкладку. Отправляем ' + count + ' этикеток.');
+    state('busy','Отправка','Не закрывайте вкладку. Отправляем: ' + (count * canvases.length) + ' шт.');
     try {
-      const job = BK8Print.encodeRasterJob(byId('labelPreview'),count);
+      // Encode the whole set first; the RP215 transport allows only one send per session.
+      const parts = canvases.map(canvas => BK8Print.encodeRasterJob(canvas,count));
+      const job = new Uint8Array(parts.reduce((sum,part) => sum + part.length,0));
+      let offset = 0;
+      for (const part of parts) {
+        job.set(part,offset);
+        offset += part.length;
+      }
       await current.printOne(job);
       if (session !== current) return;
       phase = 'sent';
@@ -208,20 +204,33 @@
   resetReport();
   reset();
   try {
-    const lines = productionMode ? BK8Label.stages(start, {hours,temperingHours,readyHours,readyLabel,endLabel})
-      .map(row => row.label + ': ' + row.value) : [];
-    if (!productionMode && location.search) throw new Error('Некорректные данные этикетки. Вернитесь в калькулятор и нажмите «Печать» ещё раз.');
-    if (productionMode) {
-      byId('title').textContent = 'Этикетка продукта';
-      byId('labelInfo').hidden = false;
-      byId('labelInfo').innerHTML = '<strong></strong><span></span>';
-      byId('labelInfo').querySelector('strong').textContent = product;
-      byId('labelInfo').querySelector('span').textContent = lines.join('\n');
+    if (!productionMode) {
+      drawLabel(canvases[0]);
+    } else {
+      const labels = BK8Label.read(params);
+      if (labels.length === 2) {
+        const second = document.createElement('canvas');
+        second.width = 240;
+        second.height = 160;
+        second.setAttribute('aria-label','Вторая этикетка');
+        canvases.push(second);
+        byId('countTitle').textContent = 'Комплектов по 2 шт.';
+      }
+      byId('title').textContent = labels.length === 2 ? 'Два таймера' : 'Этикетка продукта';
+      labels.forEach(({product,rows}, index) => {
+        const lines = rows.map(row => row.label + ': ' + row.value);
+        drawLabel(canvases[index],product,lines);
+        const info = byId(index ? 'secondInfo' : 'labelInfo');
+        info.hidden = false;
+        info.innerHTML = '<strong></strong><span></span>';
+        info.querySelector('strong').textContent = product;
+        info.querySelector('span').textContent = lines.join('\n');
+        if (index) info.appendChild(canvases[index]);
+      });
     }
-    drawLabel(lines);
   } catch (error) {
     byId('title').textContent = 'Не удалось подготовить этикетку';
-    state('error','Ошибка данных',error.message);
+    state('error','Ошибка данных','Проверьте сроки и количество в калькуляторе. ' + error.message);
     connect.hidden = connect.disabled = true;
     return;
   }

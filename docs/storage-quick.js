@@ -8,21 +8,29 @@ const storageQuickGroups = {
   closing: [
     {key:'jalapeno-brine', label:'Халапеньо с рассолом', names:['Халапеньо','Халапеньо (Oliveto)']},
     {key:'jalapeno-dry', label:'Халапеньо без рассола', names:['Халапеньо','Халапеньо (Oliveto)']},
-    {key:'tomato', label:'Томаты нарезанные', names:['Помидоры нарезанные']},
-    {key:'cucumber', label:'Огурцы без рассола', names:['Огурцы маринованные']},
-    {key:'salad', label:'Салат Айсберг'},
-    {key:'cheddar', label:'Сыр Чеддер', names:['Сыр ломтики Хохланд/Чеддер','Сыр ломтики Чеддер']},
-    {key:'hohland', label:'Сыр Хохланд', names:['Сыр ломтики Хохланд/Чеддер','Сыр ломтики Хохланд']},
-    {key:'parmesan', label:'Сыр Пармезан'},
-    {key:'onion', label:'Лук нарезанный', names:['Лук нарезанный полукольцами','Лук нарезанный']},
-    {key:'crispy', label:'Хрустящий лук', names:['Хрустящий лук','Хрустящий лук (Корона Фуд)']}
+    {key:'tomato', label:'Томаты', names:['Помидоры нарезанные'], timers:[
+      {at:9, hours:12, name:'Помидоры (мытые дез.)', product:'Томаты мытые (дез.)'},
+      {at:10, hours:3, product:'Томаты нарезанные'}]},
+    {key:'salad', label:'Салат Айсберг', timers:[{at:8, hours:12},{at:8, hours:3, hold:1}]},
+    {key:'onion', label:'Лук нарезанный', names:['Лук нарезанный полукольцами','Лук нарезанный'],
+      timers:[{at:8, hours:16},{at:8, hours:3, hold:1}]},
+    {key:'crispy', label:'Хрустящий лук', names:['Хрустящий лук','Хрустящий лук (Корона Фуд)'],
+      timers:[{at:10, hours:8}]},
+    {key:'cheddar', label:'Сыр Чеддер', names:['Сыр ломтики Хохланд/Чеддер','Сыр ломтики Чеддер'],
+      timers:[{at:10, hours:12},{at:10, hours:2}]},
+    {key:'hohland', label:'Сыр Хохланд', names:['Сыр ломтики Хохланд/Чеддер','Сыр ломтики Хохланд'],
+      timers:[{at:10, hours:12},{at:10, hours:2}]},
+    {key:'parmesan', label:'Сыр Пармезан', timers:[{at:10, hours:12},{at:10, hours:4}]},
+    {key:'cucumber', label:'Огурцы маринованные', timers:[
+      {at:9, hours:24, product:'Огурцы с рассолом'},
+      {at:9, hours:24, product:'Огурцы без рассола'}]}
   ]
 };
 
-function storageQuickPrintDate(group, now = new Date()) {
+function storageQuickPrintDate(group, now = new Date(), hour = 8) {
   const date = new Date(now.getTime());
   if (group === 'closing') date.setDate(date.getDate() + 1);
-  date.setHours(group === 'closing' ? 8 : 20, 0, 0, 0);
+  date.setHours(group === 'closing' ? hour : 20, 0, 0, 0);
   return date;
 }
 
@@ -38,7 +46,7 @@ function storageQuickItem(entry, items) {
   throw new Error('Нет продукта «' + entry.label + '» в актуальном каталоге.');
 }
 
-function storageQuickMode(item, group, key, dryState) {
+function storageQuickMode(item, group, key, dryState, prep) {
   const modes = storageModesForItem(item);
   const positive = n => Number.isFinite(n) && n > 0;
   const bad = reason => { throw new Error(item.name + ': ' + reason + ' Печать недоступна.'); };
@@ -54,6 +62,14 @@ function storageQuickMode(item, group, key, dryState) {
     return mode;
   }
 
+  if (prep) {
+    const mode = modes.find(m => m.id === 'moved');
+    if (!mode || !positive(item.prepHours) || storageParseHours(item.prepRaw) !== mode.hours ||
+        (key === 'cucumber' && !/с\s+рассолом/i.test(mode.label))) {
+      bad('нет однозначного срока для первого таймера.');
+    }
+    return {...mode, endLabel:'Списать до'};
+  }
   const production = modes.filter(m => /^production(?:-\d+)?$/.test(m.id));
   const condition = {
     'jalapeno-brine': /с\s+рассолом/i,
@@ -77,11 +93,6 @@ function storageQuickMode(item, group, key, dryState) {
   if ((/выдерж|темперир/i.test(label) || ['salad','onion','jalapeno-brine','jalapeno-dry'].includes(key)) &&
       (!positive(hold) || hold >= mode.hours)) bad('не указан корректный срок выдержки.');
 
-  if (key === 'salad') {
-    // The restaurant specified 08:00 → 09:00 → 10:00 → 11:00 for iceberg only.
-    if (mode.hours !== 3 || hold !== 1) bad('сроки изменились. Уточните время начала использования салата.');
-    mode.readyHours = 2;
-  }
   if (key === 'jalapeno-brine') {
     // One hour of tempering is INCLUDED, not added to the 12-hour shelf life.
     if (mode.hours !== 12 || hold !== 1) bad('проверьте условие с рассолом: 12 часов, включая час выдержки.');
@@ -97,15 +108,28 @@ function storageQuickMode(item, group, key, dryState) {
   return mode;
 }
 
-function storageQuickJob(items, group, key, dryState, now = new Date()) {
+function storageQuickJobs(items, group, key, dryState, now = new Date(), selection = 'both') {
   const entry = storageQuickGroups[group].find(value => value.key === key);
   if (!entry) throw new Error('Выберите продукт.');
-  const item = storageQuickItem(entry, items);
-  const mode = storageQuickMode(item, group, key, dryState);
-  const start = storageQuickPrintDate(group, now);
-  const rows = BK8Label.stages(start, mode);
-  const product = group === 'defrost' ? item.name : entry.label;
-  return {product, start, mode, rows, source:item.name};
+  // The first timer of a pair is preparation, the second is production.
+  // Durations in the preset are checks on the catalog, never replacement values.
+  const paired = entry.timers?.length === 2;
+  const jobs = [];
+  for (const [index,timer] of (entry.timers || [{}]).entries()) {
+    if (paired && selection !== 'both' && selection !== String(index + 1)) continue;
+    const item = storageQuickItem(timer.name ? {label:timer.name} : entry, items);
+    const mode = storageQuickMode(item, group, key, dryState, paired && index === 0);
+    if (timer.hours && (mode.hours !== timer.hours || (mode.temperingHours ?? 0) !== (timer.hold ?? 0))) {
+      throw new Error(entry.label + ': срок в каталоге не совпадает с таймером №' + (index+1) +
+        '. Проверьте каталог перед печатью.');
+    }
+    const start = storageQuickPrintDate(group, now, timer.at);
+    const product = group === 'defrost' ? item.name :
+      timer.product || entry.label + (paired ? ' №' + (index+1) : '');
+    jobs.push({product, start, mode, rows:BK8Label.stages(start, mode)});
+  }
+  if (!jobs.length) throw new Error('Выберите таймер.');
+  return jobs;
 }
 
 function storageBuildQuickPrint() {
@@ -117,11 +141,19 @@ function storageBuildQuickPrint() {
       <button type="button" data-quick-group="defrost" aria-expanded="false" aria-controls="storageQuickEditor">
         <span>Сегодня · 20:00</span>Быстрая печать разморозки</button>
       <button type="button" data-quick-group="closing" aria-expanded="false" aria-controls="storageQuickEditor">
-        <span>Завтра · 08:00</span>Таймеры на закрытие</button>
+        <span>На завтра</span>Таймеры на закрытие</button>
     </div>
     <div id="storageQuickEditor" hidden>
       <label for="storageQuickProduct">Продукт</label>
       <select id="storageQuickProduct"></select>
+      <div id="storagePair" hidden>
+        <label for="storageTimer">Что напечатать</label>
+        <select id="storageTimer">
+          <option value="both">Оба таймера</option>
+          <option value="1">Только первый</option>
+          <option value="2">Только второй</option>
+        </select>
+      </div>
       <div id="storageDry" hidden>
         <label for="storageDryState">Халапеньо без рассола · на решётке</label>
         <select id="storageDryState">
@@ -133,13 +165,14 @@ function storageBuildQuickPrint() {
       <div id="storageQuickPreview" aria-live="polite"></div>
       <p id="storageQuickStatus" role="status"></p>
       <div class="storage-quick-actions">
-        <label>Этикеток<input id="storageQuickCount" type="number" inputmode="numeric" min="1" max="100" step="1" value="1" required></label>
+        <label><span id="storageCountTitle">Этикеток</span><input id="storageQuickCount" type="number" inputmode="numeric" min="1" max="100" step="1" value="1" required></label>
         <button id="storageQuickSend" type="button" disabled>Печать 30 × 20 мм</button>
       </div>
       <button id="storageBack" type="button">Обычный калькулятор</button>
     </div>`;
   const byId = id => document.getElementById(id);
   const editor = byId('storageQuickEditor'), product = byId('storageQuickProduct');
+  const timer = byId('storageTimer');
   const dry = byId('storageDryState'), preview = byId('storageQuickPreview');
   const count = byId('storageQuickCount'), send = byId('storageQuickSend'), status = byId('storageQuickStatus');
   const buttons = panel.querySelectorAll('[data-quick-group]');
@@ -147,18 +180,25 @@ function storageBuildQuickPrint() {
 
   function current() {
     if (window.STORAGE_CATALOG_BLOCKED) throw new Error('Печать недоступна, пока каталог сроков не проверен.');
-    return storageQuickJob(window.STORAGE_ITEMS, group, product.value, dry.value);
+    return storageQuickJobs(window.STORAGE_ITEMS, group, product.value, dry.value, new Date(), timer.value);
+  }
+  function showCount() {
+    const paired = !byId('storagePair').hidden && timer.value === 'both';
+    byId('storageCountTitle').textContent = paired ? 'Комплектов' : 'Этикеток';
+    send.textContent = paired && count.validity.valid ? 'Печать · ' + (Number(count.value)*2) + ' шт.' : 'Печать 30 × 20 мм';
   }
   function render() {
     if (!group) return;
     byId('storageDry').hidden = product.value !== 'jalapeno-dry';
+    byId('storagePair').hidden = storageQuickGroups[group].find(e => e.key === product.value)?.timers?.length !== 2;
+    showCount();
     try {
-      const job = current();
-      const signature = JSON.stringify(job);
+      const jobs = current();
+      const signature = JSON.stringify(jobs);
       if (signature === displayed) return;
       displayed = signature;
-      preview.innerHTML = '<strong translate="no">' + storageSafeText(job.product) + '</strong>' +
-        job.rows.map(row => storageDateRow(row.label, row.value, row.kind)).join('');
+      preview.innerHTML = jobs.map(job => '<strong translate="no">' + storageSafeText(job.product) + '</strong>' +
+        job.rows.map(row => storageDateRow(row.label, row.value, row.kind)).join('')).join('');
       status.textContent = '';
       send.disabled = false;
     } catch (error) {
@@ -175,6 +215,7 @@ function storageBuildQuickPrint() {
     buttons.forEach(button => button.setAttribute('aria-expanded', String(button.dataset.quickGroup === group)));
     if (!group) return;
     product.replaceChildren(...storageQuickGroups[group].map(entry => new Option(entry.label,entry.key)));
+    timer.value = 'both';
     dry.value = '';
     displayed = '';
     render();
@@ -182,20 +223,22 @@ function storageBuildQuickPrint() {
   buttons.forEach(button => button.addEventListener('click', () =>
     selectGroup(button.dataset.quickGroup === group ? '' : button.dataset.quickGroup)));
   byId('storageBack').addEventListener('click', () => selectGroup(''));
-  product.addEventListener('change', () => { dry.value = ''; render(); });
+  product.addEventListener('change', () => { dry.value = ''; timer.value = 'both'; render(); });
+  timer.addEventListener('change', render);
+  count.addEventListener('input', showCount);
   dry.addEventListener('change', render);
   document.addEventListener('bk8:storage-updated', render);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   send.addEventListener('click', () => {
     if (!count.reportValidity()) return;
     try {
-      const job = current();
-      if (JSON.stringify(job) !== displayed) {
+      const jobs = current();
+      if (JSON.stringify(jobs) !== displayed) {
         render();
         status.textContent = 'Дата или сроки изменились. Проверьте предпросмотр и нажмите «Печать» ещё раз.';
         return;
       }
-      storageOpenPrint(job.product, job.start, job.mode, Number(count.value));
+      storageOpenPrint(jobs, Number(count.value));
     } catch (error) {
       render();
       status.textContent = error.message;
