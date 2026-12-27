@@ -8,10 +8,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>BK8 Print — этикетки RP215</title>
   <link rel="icon" href="../control/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="print.css?v=quick2">
+  <link rel="stylesheet" href="print.css?v=timers3">
   <script defer src="rp215.js"></script>
-  <script defer src="../storage-label.js"></script>
-  <script defer src="print.js?v=quick2"></script>
+  <script defer src="../storage-label.js?v=timers3"></script>
+  <script defer src="print.js?v=timers3"></script>
 </head>
 <body>
   <header>
@@ -32,6 +32,7 @@
         <div class="model">RONGTA RP215</div>
         <h1 id="title">Печать этикеток</h1>
         <div id="labelInfo" class="label-info" hidden></div>
+        <div id="secondInfo" class="label-info" hidden></div>
         <p id="message" role="status">Включите принтер и Bluetooth на телефоне. В списке выберите свой RP215.</p>
         <div id="device" hidden>
           <span>Выбрано</span>
@@ -44,7 +45,7 @@
           </svg>
           <span id="connectTitle">Выбрать принтер</span>
         </button>
-        <label id="countControl" class="count-control" hidden>Количество этикеток <input id="count" type="number" min="1" max="100" step="1" value="1"></label>
+        <label id="countControl" class="count-control" hidden><span id="countTitle">Количество этикеток</span><input id="count" type="number" min="1" max="100" step="1" value="1"></label>
         <button id="print" hidden disabled>Напечатать этикетки</button>
         <button id="disconnect" class="secondary" hidden>Отключить</button>
         <noscript>Для проверки включите JavaScript в Chrome.</noscript>

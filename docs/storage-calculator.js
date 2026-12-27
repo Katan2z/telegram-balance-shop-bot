@@ -279,7 +279,7 @@ function storageBuildCalculator() {
       return;
     }
     try {
-      storageOpenPrint(item.name, date, mode, Number(count.value));
+      storageOpenPrint([{product:item.name, start:date, mode}], Number(count.value));
     } catch (error) {
       alert(error.message);
     }
@@ -292,9 +292,9 @@ function storageBuildCalculator() {
 }
 
 
-function storageOpenPrint(product, date, mode, count) {
+function storageOpenPrint(jobs, count) {
   if (window.STORAGE_CATALOG_BLOCKED) throw new Error('Сначала дождитесь проверки каталога.');
-  const url = BK8Label.url(window.location.href, product, date, mode, count);
+  const url = BK8Label.url(window.location.href, jobs, count);
   const telegram = window.Telegram?.WebApp;
   if (telegram?.openLink) telegram.openLink(url);
   else window.open(url, '_blank', 'noopener');
