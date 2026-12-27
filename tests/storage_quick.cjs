@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const ctx = {URL, Date, window:{STORAGE_ITEMS:[]},document:{getElementById:()=>null,querySelector:()=>null}};
+const ctx = {URL, Date, btoa, atob, TextEncoder, TextDecoder, window:{STORAGE_ITEMS:[]},document:{getElementById:()=>null,querySelector:()=>null}};
 for (const name of ['storage-times','storage-label','storage-calculator','storage-quick']) {
   vm.runInNewContext(fs.readFileSync('docs/'+name+'.js','utf8'),ctx);
 }
@@ -62,7 +62,7 @@ test('closing presets use next-day starts, separate preparation and production, 
   for (const [key,expected] of Object.entries(expectedPairs)) {
     const jobs=pair(key,currentItems);
     assert.deepEqual(Array.from(jobs,times),expected,key);
-    assert.equal(new Set(jobs.map(j=>j.product)).size,jobs.length);
+    assert.ok(jobs.every(j=>!j.product.includes('№')));
     jobs.forEach((job,i)=>{
       const selected=pair(key,currentItems,String(i+1));
       assert.equal(selected.length,1);
@@ -169,6 +169,25 @@ test('preview, URL, print info and raster share all dates, including ordinary de
   bad.searchParams.set('temperingHours','1');
   bad.searchParams.set('product','Я'.repeat(1000));
   assert.equal(printPage(bad).elements.connect.disabled,true);
+});
+test('one complete set, no timer numbers, no duplicate cheese, no partial send',async()=>{
+  const all=(group,state)=>ctx.storageQuickJobs(currentItems,group,'all',state,now);
+  assert.throws(()=>all('closing',''),/выдержку/);
+  for (const [group,size] of [['defrost',3],['closing',15]]) {
+    const jobs=all(group,'fresh');
+    assert.equal(jobs.length,size);
+    assert.ok(jobs.every(job=>!job.product.includes('№')));
+    const url=link(jobs);
+    const parsed=ctx.BK8Label.read(url.searchParams);
+    assert.deepEqual(Array.from(parsed,times),Array.from(jobs,times));
+    const {elements,sent}=printPage(url);
+    await elements.connect.click();
+    await elements.print.click();
+    assert.equal(sent.length,1);
+    assert.equal(sent[0].length,size*2);
+    url.searchParams.set('size',size-1);
+    assert.equal(printPage(url).elements.connect.disabled,true);
+  }
 });
 test('both launchers open the same job, blocking unavailable catalog',()=>{
   const job=close('jalapeno-brine');

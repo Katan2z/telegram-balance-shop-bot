@@ -109,6 +109,12 @@ function storageQuickMode(item, group, key, dryState, prep) {
 }
 
 function storageQuickJobs(items, group, key, dryState, now = new Date(), selection = 'both') {
+  if (key === 'all') {
+    // One cheese pair, not two identical sets for alternative brands.
+    return storageQuickGroups[group].filter(e => e.key !== 'hohland').flatMap(entry =>
+      storageQuickJobs(items, group, entry.key, dryState, now).map(job =>
+        entry.key === 'cheddar' ? {...job, product:'Сыр'} : job));
+  }
   const entry = storageQuickGroups[group].find(value => value.key === key);
   if (!entry) throw new Error('Выберите продукт.');
   // The first timer of a pair is preparation, the second is production.
@@ -125,7 +131,7 @@ function storageQuickJobs(items, group, key, dryState, now = new Date(), selecti
     }
     const start = storageQuickPrintDate(group, now, timer.at);
     const product = group === 'defrost' ? item.name :
-      timer.product || entry.label + (paired ? ' №' + (index+1) : '');
+      timer.product || entry.label;
     jobs.push({product, start, mode, rows:BK8Label.stages(start, mode)});
   }
   if (!jobs.length) throw new Error('Выберите таймер.');
@@ -176,26 +182,30 @@ function storageBuildQuickPrint() {
   const dry = byId('storageDryState'), preview = byId('storageQuickPreview');
   const count = byId('storageQuickCount'), send = byId('storageQuickSend'), status = byId('storageQuickStatus');
   const buttons = panel.querySelectorAll('[data-quick-group]');
-  let group = '', displayed = '';
+  let group = '', displayed = '', size = 1;
 
   function current() {
     if (window.STORAGE_CATALOG_BLOCKED) throw new Error('Печать недоступна, пока каталог сроков не проверен.');
     return storageQuickJobs(window.STORAGE_ITEMS, group, product.value, dry.value, new Date(), timer.value);
   }
   function showCount() {
-    const paired = !byId('storagePair').hidden && timer.value === 'both';
+    const paired = size > 1;
     byId('storageCountTitle').textContent = paired ? 'Комплектов' : 'Этикеток';
-    send.textContent = paired && count.validity.valid ? 'Печать · ' + (Number(count.value)*2) + ' шт.' : 'Печать 30 × 20 мм';
+    send.textContent = product.value === 'all' && !paired ? 'Печатать всё' : paired && count.validity.valid ? (product.value === 'all' ? 'Печатать всё · ' : 'Печать · ') + (Number(count.value)*size) + ' шт.' : 'Печать 30 × 20 мм';
   }
   function render() {
     if (!group) return;
-    byId('storageDry').hidden = product.value !== 'jalapeno-dry';
+    const all = product.value === 'all';
+    byId('storageDry').hidden = product.value !== 'jalapeno-dry' && !(all && group === 'closing');
+    if (all) editor.appendChild(preview);
+    else editor.insertBefore(preview,status);
     byId('storagePair').hidden = storageQuickGroups[group].find(e => e.key === product.value)?.timers?.length !== 2;
-    showCount();
     try {
       const jobs = current();
       const signature = JSON.stringify(jobs);
       if (signature === displayed) return;
+      size = jobs.length;
+      showCount();
       displayed = signature;
       preview.innerHTML = jobs.map(job => '<strong translate="no">' + storageSafeText(job.product) + '</strong>' +
         job.rows.map(row => storageDateRow(row.label, row.value, row.kind)).join('')).join('');
@@ -203,6 +213,8 @@ function storageBuildQuickPrint() {
       send.disabled = false;
     } catch (error) {
       displayed = '';
+      size = 1;
+      showCount();
       preview.replaceChildren();
       status.textContent = error.message;
       send.disabled = true;
@@ -215,6 +227,8 @@ function storageBuildQuickPrint() {
     buttons.forEach(button => button.setAttribute('aria-expanded', String(button.dataset.quickGroup === group)));
     if (!group) return;
     product.replaceChildren(...storageQuickGroups[group].map(entry => new Option(entry.label,entry.key)));
+    product.prepend(new Option('Все продукты','all'));
+    product.value = 'all';
     timer.value = 'both';
     dry.value = '';
     displayed = '';

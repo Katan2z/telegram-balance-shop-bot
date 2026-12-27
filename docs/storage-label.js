@@ -52,15 +52,32 @@
     } else if (jobs.length === 2) {
       // An older print page must reject this link, not silently print just half a set.
       params.set('pair', JSON.stringify(jobs.map(label)));
-    } else throw new Error('Выберите один или два таймера.');
+    } else if (jobs.length > 2 && jobs.length <= 20) {
+      const payload = JSON.stringify(jobs.map(job => {
+        const {product,hours,temperingHours,readyHours,readyLabel,endLabel} = label(job);
+        return [product,+job.start,hours,temperingHours,readyHours,readyLabel,endLabel === 'Списать до' ? 1 : endLabel];
+      }));
+      params.set('batch', btoa(String.fromCharCode(...new TextEncoder().encode(payload))));
+      params.set('size', jobs.length);
+    } else throw new Error('Недопустимый размер комплекта.');
     return target.href;
   }
 
   function read(params) {
     checkCount(Number(params.get('count') ?? 1));
     const paired = params.has('pair');
-    const data = paired ? JSON.parse(params.get('pair')) : [Object.fromEntries(params)];
-    if (!Array.isArray(data) || data.length !== (paired ? 2 : 1) ||
+    const batch = params.has('batch');
+    let data = paired ? JSON.parse(params.get('pair')) : [Object.fromEntries(params)];
+    if (batch) {
+      if (paired || params.has('product')) throw new Error('Смешаны задания печати.');
+      const bytes = Uint8Array.from(atob(params.get('batch')), c=>c.charCodeAt(0));
+      data = JSON.parse(new TextDecoder().decode(bytes)).map(([product,time,hours,temperingHours,readyHours,readyLabel,endLabel])=>{
+        if (!Number.isFinite(time)) throw new Error('Проверьте время.');
+        return {product,start:new Date(time).toISOString(),hours,temperingHours,readyHours,readyLabel,
+          endLabel:endLabel === 1 ? 'Списать до' : endLabel};
+      });
+    }
+    if (!Array.isArray(data) || (batch ? data.length < 3 || data.length > 20 || data.length !== Number(params.get('size')) : data.length !== (paired ? 2 : 1)) ||
         (paired && (params.has('product') || params.getAll('pair').length !== 1))) {
       throw new Error('Проверьте оба таймера.');
     }
