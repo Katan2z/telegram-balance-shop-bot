@@ -208,24 +208,32 @@
       drawLabel(canvases[0]);
     } else {
       const labels = BK8Label.read(params);
-      if (labels.length === 2) {
+      const batch = labels.length > 2;
+      const list = byId('secondInfo');
+      if (batch) {
+        list.hidden = false;
+        list.innerHTML = '<details><summary>Посмотреть сроки</summary></details>';
+        byId('countTitle').textContent = 'Комплектов по ' + labels.length + ' шт.';
+      }
+      while (canvases.length < labels.length) {
         const second = document.createElement('canvas');
         second.width = 240;
         second.height = 160;
         second.setAttribute('aria-label','Вторая этикетка');
         canvases.push(second);
-        byId('countTitle').textContent = 'Комплектов по 2 шт.';
+        if (!batch) byId('countTitle').textContent = 'Комплектов по 2 шт.';
       }
-      byId('title').textContent = labels.length === 2 ? 'Два таймера' : 'Этикетка продукта';
+      byId('title').textContent = batch ? 'Комплект · ' + labels.length + ' шт.' : labels.length === 2 ? 'Два таймера' : 'Этикетка продукта';
       labels.forEach(({product,rows}, index) => {
         const lines = rows.map(row => row.label + ': ' + row.value);
         drawLabel(canvases[index],product,lines);
-        const info = byId(index ? 'secondInfo' : 'labelInfo');
+        const info = batch ? document.createElement('p') : byId(index ? 'secondInfo' : 'labelInfo');
+        if (batch) list.querySelector('details').appendChild(info);
         info.hidden = false;
         info.innerHTML = '<strong></strong><span></span>';
         info.querySelector('strong').textContent = product;
         info.querySelector('span').textContent = lines.join('\n');
-        if (index) info.appendChild(canvases[index]);
+        if (index && !batch) info.appendChild(canvases[index]);
       });
     }
   } catch (error) {
