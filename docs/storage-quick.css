@@ -1,0 +1,36 @@
+#tab-storage [hidden] { display:none !important }
+#storageCatalogStatus { color:#785747; font-size:12px; line-height:1.45; overflow-wrap:anywhere }
+.storage-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:16px 0 }
+#storageQuickPrint button { font:inherit; font-weight:800; border-radius:16px; padding:14px; cursor:pointer; color:#391b12 }
+.storage-shortcuts button {
+  background:#fff1cc; border:1px solid #e8ba5b; text-align:left; display:flex;
+  flex-direction:column; gap:6px; justify-content:flex-start; line-height:1.25;
+}
+.storage-shortcuts span { font-size:12px; color:#874623 }
+.storage-shortcuts [aria-expanded=true] { background:#431f14; color:#fff9e9 !important; border-color:#431f14 }
+.storage-shortcuts [aria-expanded=true] span { color:#ffd25a }
+#storageQuickEditor { max-width:620px; margin:auto }
+#storageQuickEditor label { display:grid; gap:6px; font-size:13px; font-weight:750; margin:10px 0 6px }
+#storageQuickEditor select,#storageQuickCount { width:100%; min-width:0; border:1px solid #d5ad7f; border-radius:12px;
+  padding:10px; background:#fffdf8; color:#32160e; font:inherit; font-size:16px; height:46px }
+#storageQuickPreview:not(:empty) { margin-top:14px; border-radius:16px; border:1px solid #edd6b8; background:white; overflow:hidden }
+#storageQuickPreview > strong { display:block; font-size:14px; padding:12px; background:#fff2d6 }
+#storageQuickPreview .storage-date { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between;
+  border:none; border-radius:0; border-top:1px solid #f0dfc7 }
+#storageQuickPreview small { font-size:13px; text-transform:none; letter-spacing:0; color:#604639 }
+#storageQuickPreview .storage-date strong { font:800 16px/1.3 Inter,Arial,sans-serif !important; margin:0; font-variant-numeric:tabular-nums !important }
+#storageQuickStatus { font-weight:700; color:#a32515; font-size:14px; line-height:1.45 }
+#storageQuickStatus:empty { display:none }
+.storage-quick-actions { display:grid; grid-template-columns:82px 1fr; gap:10px; align-items:end; margin:8px 0 }
+#storageQuickEditor .storage-quick-actions label { margin-bottom:0 }
+#storageQuickEditor #storageQuickSend { border:1px solid #efb332; min-height:46px; background:#ffd25a; padding:10px }
+#storageQuickEditor #storageQuickSend:disabled { opacity:.48; cursor:default }
+#storageQuickEditor #storageBack { display:block; background:none; border:none; margin:auto; font-size:14px; text-decoration:underline }
+@media (max-width:480px) {
+  #storageQuickPrint .storage-shortcuts button { font-size:14px; padding:12px 10px }
+  .storage-shortcuts span { font-size:11px }
+}
+@media (max-width:350px) {
+  .storage-shortcuts { grid-template-columns:1fr }
+  #storageQuickEditor #storageQuickSend { font-size:14px; padding:8px 4px }
+}

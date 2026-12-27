@@ -10,10 +10,9 @@
   const hours = Number(params.get('hours'));
   const readyHours = params.has('readyHours') ? Number(params.get('readyHours')) : null;
   const temperingHours = params.has('temperingHours') ? Number(params.get('temperingHours')) : null;
-  const modeTitle = (params.get('mode') || '').trim();
   const readyLabel = (params.get('readyLabel') || 'После дефроста').trim();
   const endLabel = (params.get('endLabel') || 'Годно до').trim();
-  const requestedCount = Number(params.get('count') || 1);
+  const requestedCount = Number(params.get('count') ?? 1);
   const productionMode = Boolean(product && params.has('start') && Number.isFinite(start.getTime()) &&
     Number.isFinite(hours) && hours > 0 &&
     (readyHours === null || (Number.isFinite(readyHours) && readyHours > 0)) &&
@@ -23,11 +22,7 @@
   let session = null;
   let phase = 'idle';
 
-  function formatDate(date) {
-    return date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) + ', ' +
-      date.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
-  }
-  function drawLabel() {
+  function drawLabel(dateLines) {
     const canvas = byId('labelPreview');
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#fff';
@@ -46,11 +41,6 @@
       ctx.font = 'bold 18px Arial'; ctx.fillText('30 x 20 mm',120,112);
       return;
     }
-    const end = new Date(start.getTime() + hours * 3600000);
-    const dateLines = ['Начало: ' + formatDate(start)];
-    if (temperingHours !== null) dateLines.push('Выдержка до: ' + formatDate(new Date(start.getTime() + temperingHours * 3600000)));
-    if (readyHours !== null) dateLines.push(readyLabel + ': ' + formatDate(new Date(start.getTime() + readyHours * 3600000)));
-    dateLines.push(endLabel + ': ' + formatDate(end));
     const cleanName = product.replace(/\s+/g,' ').trim();
     for (let size = 38; size >= 12; size--) {
       ctx.font = 'bold ' + size + 'px Arial';
@@ -215,30 +205,25 @@
     reset();
     state('idle','Нет связи',attempted ? 'Связь закрыта. Проверьте этикетки перед повтором.' : 'Для проверки снова выберите принтер.');
   });
+  resetReport();
+  reset();
   try {
+    const lines = productionMode ? BK8Label.stages(start, {hours,temperingHours,readyHours,readyLabel,endLabel})
+      .map(row => row.label + ': ' + row.value) : [];
     if (!productionMode && location.search) throw new Error('Некорректные данные этикетки. Вернитесь в калькулятор и нажмите «Печать» ещё раз.');
     if (productionMode) {
       byId('title').textContent = 'Этикетка продукта';
       byId('labelInfo').hidden = false;
       byId('labelInfo').innerHTML = '<strong></strong><span></span>';
       byId('labelInfo').querySelector('strong').textContent = product;
-      const infoLines = ['Начало: ' + formatDate(start)];
-      if (temperingHours !== null) infoLines.push('Выдержка до: ' + formatDate(new Date(start.getTime() + temperingHours * 3600000)));
-      if (readyHours !== null) infoLines.push(readyLabel + ': ' + formatDate(new Date(start.getTime() + readyHours * 3600000)));
-      infoLines.push(endLabel + ': ' + formatDate(new Date(start.getTime() + hours * 3600000)));
-      byId('labelInfo').querySelector('span').textContent = infoLines.join(' · ');
+      byId('labelInfo').querySelector('span').textContent = lines.join('\n');
     }
-    drawLabel();
+    drawLabel(lines);
   } catch (error) {
     byId('title').textContent = 'Не удалось подготовить этикетку';
     state('error','Ошибка данных',error.message);
-    connect.hidden = true;
-  }
-  resetReport();
-  reset();
-  if (location.search && !productionMode) {
-    state('error','Ошибка данных','Некорректные данные этикетки. Вернитесь в калькулятор и нажмите «Печать» ещё раз.');
-    connect.hidden = true;
+    connect.hidden = connect.disabled = true;
+    return;
   }
   if (!supported) {
     state('error','Нет доступа','На этой странице Bluetooth недоступен. Откройте ссылку в Google Chrome на Android, а не внутри Telegram.');

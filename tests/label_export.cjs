@@ -6,6 +6,7 @@ const canvas = {getContext: () => ({
   fillText(value) { lines.push(value); }
 })};
 const ctx = {document: {createElement: () => canvas}};
+vm.runInNewContext(fs.readFileSync("docs/storage-label.js","utf8"),ctx);
 vm.runInNewContext(fs.readFileSync("docs/storage-calculator.js","utf8").replace("storageBuildCalculator();",""),ctx);
 const start = new Date(2026,0,31,23,30);
 const end = ctx.storageAddHours(start,1.5);
