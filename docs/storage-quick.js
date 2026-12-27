@@ -36,7 +36,7 @@ const storageQuickGroups = {
 function storageQuickPrintDate(group, now = new Date(), hour = 8) {
   const date = new Date(now.getTime());
   if (group !== 'defrost') date.setDate(date.getDate() + 1);
-  date.setHours(group === 'defrost' ? 20 : group === 'tube' ? hour : 8, 0, 0, 0);
+  date.setHours(group === 'defrost' ? 20 : hour, 0, 0, 0);
   return date;
 }
 
