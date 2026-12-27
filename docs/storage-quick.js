@@ -6,10 +6,6 @@ const storageQuickGroups = {
     {key:'buns', label:'Булочки в ассортименте'}
   ],
   closing: [
-    {key:'sauce', label:'Соус', timers:[{at:9, hours:24, custom:true}]},
-    {key:'sauce-temper', label:'Темперирование соуса', timers:[{at:9, hours:24, hold:1, custom:true, product:'Соус'}]},
-    {key:'parmesan-tube', label:'Пармезан', timers:[{at:9, hours:12, custom:true, product:'Пармезан'}]},
-    {key:'parmesan-temper', label:'Темперирование Пармезана', timers:[{at:9, hours:12, hold:1, custom:true, product:'Пармезан'}]},
     {key:'jalapeno-brine', label:'Халапеньо с рассолом', names:['Халапеньо','Халапеньо (Oliveto)']},
     {key:'jalapeno-dry', label:'Халапеньо без рассола', names:['Халапеньо','Халапеньо (Oliveto)']},
     {key:'tomato', label:'Томаты', names:['Помидоры нарезанные'], timers:[
@@ -28,13 +24,19 @@ const storageQuickGroups = {
     {key:'cucumber', label:'Огурцы маринованные', timers:[
       {at:9, hours:24, product:'Огурцы с рассолом'},
       {at:9, hours:24, product:'Огурцы без рассола'}]}
+  ],
+  tube: [
+    {key:'sauce', label:'Соус', timers:[{at:9, hours:24, custom:true, product:'Соус'}]},
+    {key:'sauce-temper', label:'Темперирование соуса', timers:[{at:9, hours:24, hold:1, custom:true, product:'Соус'}]},
+    {key:'parmesan-tube', label:'Пармезан', timers:[{at:9, hours:12, custom:true, product:'Пармезан'}]},
+    {key:'parmesan-temper', label:'Темперирование Пармезана', timers:[{at:9, hours:12, hold:1, custom:true, product:'Пармезан'}]}
   ]
 };
 
 function storageQuickPrintDate(group, now = new Date(), hour = 8) {
   const date = new Date(now.getTime());
-  if (group === 'closing') date.setDate(date.getDate() + 1);
-  date.setHours(group === 'closing' ? hour : 20, 0, 0, 0);
+  if (group !== 'defrost') date.setDate(date.getDate() + 1);
+  date.setHours(group === 'defrost' ? 20 : hour, 0, 0, 0);
   return date;
 }
 
