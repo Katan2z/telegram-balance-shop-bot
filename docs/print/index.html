@@ -8,9 +8,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>BK8 Print — этикетки RP215</title>
   <link rel="icon" href="../control/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="print.css">
+  <link rel="stylesheet" href="print.css?v=quick2">
   <script defer src="rp215.js"></script>
-  <script defer src="print.js"></script>
+  <script defer src="../storage-label.js"></script>
+  <script defer src="print.js?v=quick2"></script>
 </head>
 <body>
   <header>
@@ -24,7 +25,6 @@
           <div class="lid"><span>RP215</span><i></i></div>
           <div class="slot"></div>
           <div class="paper"><canvas id="labelPreview" width="240" height="160" aria-label="Предпросмотр этикетки"></canvas></div>
-          </div>
         </div>
         <span class="caption">30 × 20 мм</span>
       </div>

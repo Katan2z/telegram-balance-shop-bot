@@ -1,13 +1,5 @@
 function storageFormatDate(date) {
-  const time = date.toLocaleTimeString("ru-RU", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const dayMonth = date.toLocaleDateString("ru-RU", {
-    day: "2-digit",
-    month: "2-digit",
-  });
-  return `${time}, ${dayMonth}`;
+  return BK8Label.format(date);
 }
 
 function storageAddHours(date, hours) {
@@ -58,15 +50,24 @@ function storageParseHours(text) {
 
 function storageTemperingHours(text) {
   const value = storageClean(text).toLowerCase().replaceAll(",", ".");
-  if (!value || !value.includes("выдерж")) return null;
+  if (!/выдерж|темперир/.test(value)) return null;
+  const duration = /(\d+(?:\.\d+)?)\s*(час(?:а|ов)?|ч\.?|мин(?:ут[аы]?)?\.?)/;
+  const condition = value.includes("(") ? value.slice(value.indexOf("(")) : value;
+  const before = condition.match(new RegExp(duration.source + "\\s*(?:время\\s*)?(?:выдерж|темперир)"));
+  const after = condition.match(new RegExp("(?:выдержк|темперирован)[^\\d]{0,20}" + duration.source));
+  const match = before || after;
+  return match ? Number(match[1]) / (match[2].startsWith("мин") ? 60 : 1) : null;
+}
 
-  const beforeHold = value.match(/(\d+(?:\.\d+)?)\s*(?:час|часа|часов|ч\.?)\s*(?:время\s*)?выдерж/);
-  if (beforeHold) return Number(beforeHold[1]);
-
-  const includingHold = value.match(/(?:включая|вкл\.?)[^\d]*(\d+(?:\.\d+)?)\s*(?:час|часа|часов|ч\.?)/);
-  if (includingHold) return Number(includingHold[1]);
-
-  return 1;
+// Imported catalogs contain explicit conditions; older rows join several ТДs in one cell.
+function storageProductionVariants(item) {
+  if (Array.isArray(item.productionVariants)) return item.productionVariants;
+  const pieces = storageClean(item.productionLabel).split(/(?:\s+|;\s*)(?=ТД\s*=)/i);
+  if (pieces.length > 1) {
+    return pieces.map(label => ({label, hours:storageParseHours(label.split("(")[0])}));
+  }
+  const hours = storageParseHours(pieces[0].split("(")[0]) || item.productionHours;
+  return hours ? [{label:item.productionLabel, hours}] : [];
 }
 
 function storageModeLabel(text, fallback) {
@@ -85,6 +86,8 @@ function storageModesForItem(item) {
         badge: "П/Т/Д",
         hours: totalHours,
         defrostHours: item.defrostHours || storageParseHours(item.defrostRaw),
+        readyHours: item.defrostHours || storageParseHours(item.defrostRaw),
+        readyLabel: "После дефроста",
         storageHours: item.storageHours,
         temperingHours: storageTemperingHours(item.prepLabel),
         label: storageModeLabel(item.prepLabel, item.prepRaw),
@@ -117,27 +120,16 @@ function storageModesForItem(item) {
       });
     }
   }
-  if (Array.isArray(item.productionVariants)) {
-    item.productionVariants.forEach((variant, index) => {
-      if (!variant.hours) return;
-      modes.push({id: `production-${index}`, title: item.productionVariants.length > 1 ? `Производство / условие ${index+1}` : 'Производство / на борту',
-        badge: 'ТД', hours: variant.hours, temperingHours: storageTemperingHours(variant.label),
-        label: variant.label, place: storageModeLabel(item.productionPlace, '—')});
-    });
-    return modes;
-  }
-  const productionHours = storageParseHours(item.productionLabel) || item.productionHours;
-  if (productionHours) {
+  const variants = storageProductionVariants(item);
+  variants.forEach((variant, index) => {
+    if (!variant?.hours) return;
     modes.push({
-      id: "production",
-      title: "Производство / на борту",
-      badge: "ТД",
-      hours: productionHours,
-      temperingHours: storageTemperingHours(item.productionLabel),
-      label: storageModeLabel(item.productionLabel, "ТД"),
-      place: storageModeLabel(item.productionPlace, "—"),
+      id: Array.isArray(item.productionVariants) || variants.length > 1 ? 'production-' + index : 'production',
+      title: variants.length > 1 ? 'Производство / условие ' + (index + 1) : 'Производство / на борту',
+      badge: 'ТД', hours: variant.hours, temperingHours: storageTemperingHours(variant.label),
+      label: variant.label, place: storageModeLabel(item.productionPlace, '—')
     });
-  }
+  });
   return modes;
 }
 
@@ -157,10 +149,12 @@ function storageDateRow(label, value, kind = "") {
 }
 
 function storageModeCard(item, mode, startDate) {
-  const endDate = storageAddHours(startDate, mode.hours);
-  const readyDate = mode.id === "defrost" && mode.defrostHours ? storageAddHours(startDate, mode.defrostHours) : null;
-  const temperingDate = mode.temperingHours ? storageAddHours(startDate, mode.temperingHours) : null;
-
+  let stages;
+  try {
+    stages = BK8Label.stages(startDate, mode);
+  } catch (error) {
+    return '<p role="status">' + storageSafeText(mode.title + ': ' + error.message) + '</p>';
+  }
   return `
     <div class="storage-mode-card storage-${storageSafeText(mode.id)}">
       <div class="storage-mode-head">
@@ -171,10 +165,7 @@ function storageModeCard(item, mode, startDate) {
         <span>${storageSafeText(mode.badge)}</span>
       </div>
 
-      ${storageDateRow("Старт", storageFormatDate(startDate), "start")}
-      ${temperingDate ? storageDateRow("Темперирование до", storageFormatDate(temperingDate), "ready") : ""}
-      ${readyDate ? storageDateRow("Можно использовать с", storageFormatDate(readyDate), "ready") : ""}
-      ${storageDateRow("Годно до", storageFormatDate(endDate), "expire")}
+      ${stages.map(row => storageDateRow(row.label, row.value, row.kind)).join("")}
       <div class="storage-print-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0">
       <label style="display:flex;align-items:center;gap:6px;font-size:14px">Этикеток
         <input class="storage-print-count" type="number" min="1" max="100" step="1" value="1" style="width:64px;padding:8px;border:1px solid #aaa;border-radius:8px">
@@ -208,7 +199,8 @@ function storageBuildCalculator() {
         <article class="card storage-panel">
           <h2>⏱️ Калькулятор сроков</h2>
           <p id="storageCatalogStatus" role="status"></p>
-          <div class="admin-form storage-form">
+          <div id="storageQuickPrint"></div>
+          <div class="admin-form storage-form" id="storageManual">
             <label>Поиск продукта</label>
             <input id="storageSearch" type="text" placeholder="Например: булочки" />
             <label>Продукт</label>
@@ -249,7 +241,7 @@ function storageBuildCalculator() {
       result.textContent = 'Необходимо проверить актуальность сроков. Подожди загрузку или обнови страницу.';
       return;
     }
-    const item = items[Number(product.value)];
+    const item = product.value === "" ? null : items[Number(product.value)];
     const startDate = new Date(start.value);
     if (!item || !start.value || Number.isNaN(startDate.getTime())) {
       result.innerHTML = `<p>Выбери продукт и дату/время старта.</p>`;
@@ -286,19 +278,10 @@ function storageBuildCalculator() {
       alert("Печать через RP215 поддерживает этикетку 30 × 20 мм.");
       return;
     }
-    const labelUrl = new URL("print/index.html", window.location.href);
-    labelUrl.searchParams.set("product", item.name);
-    labelUrl.searchParams.set("start", date.toISOString());
-    labelUrl.searchParams.set("hours", String(mode.hours));
-    if (mode.defrostHours) labelUrl.searchParams.set("readyHours", String(mode.defrostHours));
-    if (mode.temperingHours) labelUrl.searchParams.set("temperingHours", String(mode.temperingHours));
-    labelUrl.searchParams.set("mode", mode.title);
-    labelUrl.searchParams.set("count", String(Number(count.value)));
-    const telegram = window.Telegram?.WebApp;
-    if (telegram?.openLink) telegram.openLink(labelUrl.toString());
-    else {
-      const opened = window.open(labelUrl.toString(), "_blank", "noopener");
-      if (!opened) alert("Разреши открытие новой вкладки и открой BK8 Print в Chrome на Android.");
+    try {
+      storageOpenPrint(item.name, date, mode, Number(count.value));
+    } catch (error) {
+      alert(error.message);
     }
   });
   search.addEventListener("input", () => renderProducts(false));
@@ -309,114 +292,15 @@ function storageBuildCalculator() {
 }
 
 
-function storageQuickPrintDate(hour, dayOffset) {
-  const date = new Date();
-  date.setDate(date.getDate() + dayOffset);
-  date.setHours(hour, 0, 0, 0);
-  return date;
-}
-
-function storageBuildQuickPrint() {
-  if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
-  const panel = document.getElementById("tab-storage");
-  if (!panel || document.getElementById("storageQuickPrint")) return;
-  const items = window.STORAGE_ITEMS || [];
-  const findItem = name => items.find(item => item.name === name);
-  const defs = [
-    {key:"tortilla", group:"defrost", item:"Тортилья 9\"", label:"Тортилья 9\""},
-    {key:"crispy-defrost", group:"defrost", item:"Хрустящий лук (Корона Фуд)", label:"Хрустящий лук"},
-    {key:"buns", group:"defrost", item:"Булочки в ассортименте", label:"Булочки"}
-  ];
-  const closings = [
-    {key:"jalapeno-brine", label:"Халапеньо с рассолом — темперирование", item:"Халапеньо (Oliveto)", hours:3, tempering:1, ready:1, readyLabel:"Можно использовать с"},
-    {key:"jalapeno-dry", label:"Халапеньо без рассола — темперирование", item:"Халапеньо (Oliveto)", hours:3, tempering:1, ready:1, readyLabel:"Можно использовать с"},
-    {key:"tomato", label:"Томаты нарезанные", item:"Помидоры нарезанные"},
-    {key:"cucumber", label:"Огурцы без рассола", item:"Огурцы маринованные", hours:24},
-    {key:"salad", label:"Салат Айсберг", item:"Салат Aйсберг", hours:3, tempering:1, ready:2, readyLabel:"Можно использовать с"},
-    {key:"cheddar", label:"Сыр Чеддер", item:"Сыр ломтики Чеддер"},
-    {key:"hohland", label:"Сыр Хохланд", item:"Сыр ломтики Хохланд"},
-    {key:"parmesan", label:"Сыр Пармезан", item:"Сыр Пармезан"},
-    {key:"onion", label:"Лук нарезанный", item:"Лук нарезанный", hours:3, tempering:1, ready:2, readyLabel:"Можно использовать с"},
-    {key:"crispy", label:"Хрустящий лук", item:"Хрустящий лук (Корона Фуд)", hours:8}
-  ];
-  panel.insertAdjacentHTML("beforeend", `
-    <article class="card storage-panel" id="storageQuickPrint" style="margin-top:16px">
-      <h2>⚡ Быстрая печать</h2>
-      <p>Выбери продукт — дата и время старта установятся автоматически. Перед печатью проверь сроки на этикетке.</p>
-      <label for="storageQuickCount">Количество этикеток</label>
-      <input id="storageQuickCount" type="number" min="1" max="100" step="1" value="1" style="max-width:100px">
-      <h3>Разморозка · сегодня в 20:00</h3>
-      <div class="storage-modes-grid" id="storageQuickDefrost"></div>
-      <h3 style="margin-top:18px">Таймеры на закрытие · завтра в 08:00</h3>
-      <div class="storage-modes-grid" id="storageQuickClosing"></div>
-      <p id="storageQuickStatus" role="status" aria-live="polite"></p>
-    </article>`);
-  const button = (entry, group) => `<button type="button" class="storage-quick-button" data-quick-group="${group}" data-quick-key="${entry.key}" style="width:100%;padding:12px;border:1px solid #d5d5d5;border-radius:12px;background:#fff;color:inherit;text-align:left;font-weight:600;cursor:pointer">${storageSafeText(entry.label)}<span style="display:block;font-size:12px;font-weight:400;opacity:.7;margin-top:4px">🖨 Быстрая печать</span></button>`;
-  document.getElementById("storageQuickDefrost").innerHTML = defs.map(entry => button(entry,"defrost")).join("");
-  document.getElementById("storageQuickClosing").innerHTML = closings.map(entry => button(entry,"closing")).join("");
-  const all = [...defs, ...closings];
-  document.getElementById("storageQuickPrint").addEventListener("click", event => {
-    const btn = event.target.closest("[data-quick-key]");
-    if (!btn) return;
-    const entry = all.find(item => item.key === btn.dataset.quickKey);
-    const status = document.getElementById("storageQuickStatus");
-    const count = Number(document.getElementById("storageQuickCount").value);
-    if (!entry || !Number.isInteger(count) || count < 1 || count > 100) {
-      status.textContent = "Укажи количество от 1 до 100.";
-      return;
-    }
-    if (window.STORAGE_CATALOG_BLOCKED) {
-      status.textContent = "Каталог сроков ещё проверяется. Печать временно недоступна.";
-      return;
-    }
-    const item = findItem(entry.item);
-    if (!item) {
-      status.textContent = "Продукт отсутствует в актуальном каталоге: " + entry.item;
-      return;
-    }
-    let mode;
-    if (btn.dataset.quickGroup === "defrost") {
-      mode = storageModesForItem(item).find(value => value.id === "defrost");
-      if (!mode) {
-        status.textContent = "Для продукта не найден режим дефростации в каталоге.";
-        return;
-      }
-    } else {
-      mode = storageModesForItem(item).find(value => value.id === "production");
-      if (!mode && !entry.hours) {
-        status.textContent = "В каталоге нет срока производства для этого продукта.";
-        return;
-      }
-      mode = {...(mode || {}), hours: entry.hours || mode.hours,
-        temperingHours: entry.tempering ?? mode.temperingHours,
-        readyHours: entry.ready ?? null,
-        readyLabel: entry.readyLabel || "Можно использовать с",
-        endLabel: "Списать до",
-        title: entry.label};
-    }
-    const startDate = btn.dataset.quickGroup === "defrost"
-      ? storageQuickPrintDate(20, 0) : storageQuickPrintDate(8, 1);
-    const url = new URL("print/index.html", window.location.href);
-    url.searchParams.set("product", entry.label);
-    url.searchParams.set("start", startDate.toISOString());
-    url.searchParams.set("hours", String(mode.hours));
-    if (mode.defrostHours) url.searchParams.set("readyHours", String(mode.defrostHours));
-    if (mode.temperingHours) url.searchParams.set("temperingHours", String(mode.temperingHours));
-    if (mode.readyHours !== null && mode.readyHours !== undefined) url.searchParams.set("readyHours", String(mode.readyHours));
-    if (mode.readyLabel) url.searchParams.set("readyLabel", mode.readyLabel);
-    if (mode.endLabel) url.searchParams.set("endLabel", mode.endLabel);
-    url.searchParams.set("mode", mode.title || entry.label);
-    url.searchParams.set("count", String(count));
-    const telegram = window.Telegram?.WebApp;
-    if (telegram?.openLink) telegram.openLink(url.toString());
-    else if (!window.open(url.toString(), "_blank", "noopener")) {
-      status.textContent = "Разреши открытие новой вкладки и открой BK8 Print в Chrome на Android.";
-    }
-  });
+function storageOpenPrint(product, date, mode, count) {
+  if (window.STORAGE_CATALOG_BLOCKED) throw new Error('Сначала дождитесь проверки каталога.');
+  const url = BK8Label.url(window.location.href, product, date, mode, count);
+  const telegram = window.Telegram?.WebApp;
+  if (telegram?.openLink) telegram.openLink(url);
+  else window.open(url, '_blank', 'noopener');
 }
 
 storageBuildCalculator();
-storageBuildQuickPrint();
 
 function storageRp215Job(canvas, count) {
   if (canvas.width !== 240 || canvas.height !== 160 || !Number.isInteger(count) || count < 1 || count > 100)
