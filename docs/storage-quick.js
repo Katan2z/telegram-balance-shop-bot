@@ -30,7 +30,7 @@ const storageQuickGroups = {
     {key:'sauce-temper', label:'Темперирование соуса', timers:[{at:9, hours:24, hold:1, custom:true, product:'Соус'}]},
     {key:'parmesan-tube', label:'Пармезан', timers:[{at:9, hours:12, custom:true, product:'Пармезан'}]},
     {key:'parmesan-temper', label:'Темперирование Пармезана', timers:[{at:9, hours:12, hold:1, custom:true, product:'Пармезан'}]}
-  ,
+  ],
   dip: [
     {key:'dip-cheese', label:'Сырный', timers:[{at:9, hours:120, custom:true, product:'Сырный'}]},
     {key:'dip-sweet-chili', label:'Кисло-сладкий чили', timers:[{at:9, hours:120, custom:true, product:'Кисло-сладкий чили'}]},
@@ -45,6 +45,7 @@ const storageQuickGroups = {
 
 function storageQuickPrintDate(group, now = new Date(), hour = 8) {
   const date = new Date(now.getTime());
+  if (group === 'dip') return date;
   if (group !== 'defrost') date.setDate(date.getDate() + 1);
   date.setHours(group === 'defrost' ? 20 : hour, 0, 0, 0);
   return date;
