@@ -30,6 +30,16 @@ const storageQuickGroups = {
     {key:'sauce-temper', label:'Темперирование соуса', timers:[{at:9, hours:24, hold:1, custom:true, product:'Соус'}]},
     {key:'parmesan-tube', label:'Пармезан', timers:[{at:9, hours:12, custom:true, product:'Пармезан'}]},
     {key:'parmesan-temper', label:'Темперирование Пармезана', timers:[{at:9, hours:12, hold:1, custom:true, product:'Пармезан'}]}
+  ,
+  dip: [
+    {key:'dip-cheese', label:'Сырный', timers:[{at:9, hours:120, custom:true, product:'Сырный'}]},
+    {key:'dip-sweet-chili', label:'Кисло-сладкий чили', timers:[{at:9, hours:120, custom:true, product:'Кисло-сладкий чили'}]},
+    {key:'dip-bbq', label:'Барбекю', timers:[{at:9, hours:120, custom:true, product:'Барбекю'}]},
+    {key:'dip-honey-mustard', label:'Горчичный мёд', timers:[{at:9, hours:120, custom:true, product:'Горчичный мёд'}]},
+    {key:'dip-tomato', label:'Томатный', timers:[{at:9, hours:120, custom:true, product:'Томатный'}]},
+    {key:'dip-parmesana', label:'Соус Пармеджана', timers:[{at:9, hours:120, custom:true, product:'Соус Пармеджана'}]},
+    {key:'dip-curry', label:'Соус Карри', timers:[{at:9, hours:120, custom:true, product:'Соус Карри'}]},
+    {key:'dip-thousand-islands', label:'Соус Тысяча островов', timers:[{at:9, hours:120, custom:true, product:'Соус Тысяча островов'}]}
   ]
 };
 
@@ -160,6 +170,8 @@ function storageBuildQuickPrint() {
         <span>На завтра · 08:00</span>Таймеры на закрытие</button>
       <button type="button" data-quick-group="tube" aria-expanded="false" aria-controls="storageQuickEditor">
         <span>На завтра · 09:00</span>Таймеры на тубы</button>
+      <button type="button" data-quick-group="dip" aria-expanded="false" aria-controls="storageQuickEditor">
+        <span>На завтра · 09:00</span>Соусы дип · 5 дней</button>
     </div>
     <div id="storageQuickEditor" hidden>
       <label for="storageQuickProduct">Продукт</label>
