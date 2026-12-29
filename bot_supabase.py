@@ -19,7 +19,7 @@ import schedule_reminders as reminders
 import notification_messages
 
 BOT_USERNAME = os.getenv("BOT_USERNAME", "bk8_shop_bot")
-MINI_APP_RELEASE = os.getenv("MINI_APP_RELEASE", "20260718-schedule5")
+MINI_APP_RELEASE = os.getenv("MINI_APP_RELEASE", "winter-master1")
 MINI_APP_URL = os.getenv(
     "MINI_APP_URL",
     f"https://katan2z.github.io/telegram-balance-shop-bot/?v={MINI_APP_RELEASE}",
@@ -164,7 +164,7 @@ def conversion_text(result: dict) -> str:
     )
 
 
-def main_menu(user_id=None):
+def main_menu(user_id=None, private=False):
     rows = [
         [InlineKeyboardButton(text="🚀 Открыть приложение", url=bot_url())],
         [InlineKeyboardButton(text="💰 Баланс", callback_data="balance")],
@@ -172,6 +172,11 @@ def main_menu(user_id=None):
     ]
     if user_id and is_admin(user_id):
         rows.append([InlineKeyboardButton(text="👑 Админка", callback_data="admin")])
+    if private:
+        rows[0] = [InlineKeyboardButton(text="❄️ Открыть BK8 Staff", web_app=WebAppInfo(url=MINI_APP_URL))]
+        rows.insert(1, [InlineKeyboardButton(
+            text="🍔 Бургер-мастер", web_app=WebAppInfo(url=MINI_APP_URL + ("&" if "?" in MINI_APP_URL else "?") + "game=master"),
+        )])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -576,11 +581,15 @@ async def start_handler(message: Message):
     args = message.text.split(maxsplit=1)
     if len(args) > 1 and await handle_payload(message, args[1].strip()):
         return
-    await answer(message, "Привет! Открой Mini App через кнопку меню «Спасибки».", reply_markup=main_menu(message.from_user.id if message.from_user else None))
+    menu = main_menu(message.from_user.id if message.from_user else None, message.chat.type == "private")
+    await answer(message, "❄️ Зимняя смена в BK8 Staff! Открой приложение или загляни в «Бургер-мастер».", reply_markup=menu)
 
 
 @router.message(Command("app"))
 async def app_handler(message: Message):
+    if message.chat.type == "private":
+        await answer(message, "❄️ BK8 Staff · Зимняя смена", reply_markup=main_menu(message.from_user.id, True))
+        return
     await answer(message, "Открой личный чат с ботом и нажми кнопку меню «Спасибки».", reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="Открыть бота", url=bot_url())]]))
 
 
@@ -797,14 +806,14 @@ async def text_handler(message: Message):
 
 @router.callback_query(F.data == "menu")
 async def menu_callback(callback: CallbackQuery):
-    await callback.message.edit_text("Меню", reply_markup=main_menu(callback.from_user.id))
+    await callback.message.edit_text("Меню", reply_markup=main_menu(callback.from_user.id, callback.message.chat.type == "private"))
     await callback.answer()
 
 
 @router.callback_query(F.data == "balance")
 async def balance_callback(callback: CallbackQuery):
     balance = db.get_balance(callback.from_user.id) if db.enabled() else 0
-    await callback.message.edit_text(f"Спасибки: {balance}", reply_markup=main_menu(callback.from_user.id))
+    await callback.message.edit_text(f"Спасибки: {balance}", reply_markup=main_menu(callback.from_user.id, callback.message.chat.type == "private"))
     await callback.answer()
 
 
@@ -816,7 +825,7 @@ async def help_callback(callback: CallbackQuery):
         "/add_balance user_id сумма — начислить спасибки\n"
         "/uved — включить уведомления о задачах в текущей беседе\n"
         "/reset_month — вручную обнулить спасибки за месяц",
-        reply_markup=main_menu(callback.from_user.id),
+        reply_markup=main_menu(callback.from_user.id, callback.message.chat.type == "private"),
     )
     await callback.answer()
 
