@@ -1,54 +1,13 @@
-// Quick selections use the same catalog modes and print payload as the manual calculator.
-const storageQuickGroups = {
-  defrost: [
-    {key:'tortilla', label:'Тортилья 9″', names:['Тортилья 9"']},
-    {key:'crispy-defrost', label:'Хрустящий лук (Корона Фуд)'},
-    {key:'buns', label:'Булочки в ассортименте'}
-  ],
-  closing: [
-    {key:'jalapeno-brine', label:'Халапеньо с рассолом', names:['Халапеньо','Халапеньо (Oliveto)']},
-    {key:'jalapeno-dry', label:'Халапеньо без рассола', names:['Халапеньо','Халапеньо (Oliveto)']},
-    {key:'tomato', label:'Томаты', names:['Помидоры нарезанные'], timers:[
-      {at:9, hours:12, name:'Помидоры (мытые дез.)', product:'Томаты мытые (дез.)'},
-      {at:10, hours:3, product:'Томаты нарезанные'}]},
-    {key:'salad', label:'Салат Айсберг', timers:[{at:8, hours:12},{at:8, hours:3, hold:1}]},
-    {key:'onion', label:'Лук нарезанный', names:['Лук нарезанный полукольцами','Лук нарезанный'],
-      timers:[{at:8, hours:16},{at:8, hours:3, hold:1}]},
-    {key:'crispy', label:'Хрустящий лук', names:['Хрустящий лук','Хрустящий лук (Корона Фуд)'],
-      timers:[{at:10, hours:8}]},
-    {key:'cheddar', label:'Сыр Чеддер', names:['Сыр ломтики Хохланд/Чеддер','Сыр ломтики Чеддер'],
-      timers:[{at:10, hours:12},{at:10, hours:2}]},
-    {key:'hohland', label:'Сыр Хохланд', names:['Сыр ломтики Хохланд/Чеддер','Сыр ломтики Хохланд'],
-      timers:[{at:10, hours:12},{at:10, hours:2}]},
-    {key:'parmesan', label:'Сыр Пармезан', timers:[{at:10, hours:12},{at:10, hours:4}]},
-    {key:'cucumber', label:'Огурцы маринованные', timers:[
-      {at:9, hours:24, product:'Огурцы с рассолом'},
-      {at:9, hours:24, product:'Огурцы без рассола'}]}
-  ],
-  tube: [
-    {key:'sauce', label:'Соус', timers:[{at:9, hours:24, custom:true, product:'Соус'}]},
-    {key:'sauce-temper', label:'Темперирование соуса', timers:[{at:9, hours:24, hold:1, custom:true, product:'Соус'}]},
-    {key:'parmesan-tube', label:'Пармезан', timers:[{at:9, hours:12, custom:true, product:'Пармезан'}]},
-    {key:'parmesan-temper', label:'Темперирование Пармезана', timers:[{at:9, hours:12, hold:1, custom:true, product:'Пармезан'}]}
-  ],
-  dip: [
-    {key:'dip-cheese', label:'Сырный', timers:[{at:9, hours:120, custom:true, product:'Сырный'}]},
-    {key:'dip-sweet-chili', label:'Кисло-сладкий чили', timers:[{at:9, hours:120, custom:true, product:'Кисло-сладкий чили'}]},
-    {key:'dip-bbq', label:'Барбекю', timers:[{at:9, hours:120, custom:true, product:'Барбекю'}]},
-    {key:'dip-honey-mustard', label:'Горчичный мёд', timers:[{at:9, hours:120, custom:true, product:'Горчичный мёд'}]},
-    {key:'dip-tomato', label:'Томатный', timers:[{at:9, hours:120, custom:true, product:'Томатный'}]},
-    {key:'dip-parmesana', label:'Соус Пармеджана', timers:[{at:9, hours:120, custom:true, product:'Соус Пармеджана'}]},
-    {key:'dip-curry', label:'Соус Карри', timers:[{at:9, hours:120, custom:true, product:'Соус Карри'}]},
-    {key:'dip-thousand-islands', label:'Соус Тысяча островов', timers:[{at:9, hours:120, custom:true, product:'Соус Тысяча островов'}]}
-  ]
-};
-
-function storageQuickPrintDate(group, now = new Date(), hour = 8) {
-  const date = new Date(now.getTime());
-  if (group === 'dip') { date.setSeconds(0, 0); return date; }
-  if (group !== 'defrost') date.setDate(date.getDate() + 1);
-  date.setHours(group === 'defrost' ? 20 : hour, 0, 0, 0);
-  return date;
+let storageQuickGroups = Object.create(null)
+function configureQuick(rows){
+  const groups=Object.create(null)
+  for(const tile of rows){
+    if(!tile.active)continue
+    tile.products=tile.products.filter(p=>p.active).sort((a,b)=>a.position-b.position||a.key.localeCompare(b.key))
+    quickValidate(tile)
+    groups[tile.id]=tile.products
+  }
+  storageQuickGroups=groups
 }
 
 function storageQuickItem(entry, items) {
@@ -128,9 +87,9 @@ function storageQuickMode(item, group, key, dryState, prep) {
 function storageQuickJobs(items, group, key, dryState, now = new Date(), selection = 'both') {
   if (key === 'all') {
     // One cheese pair, not two identical sets for alternative brands.
-    return storageQuickGroups[group].filter(e => e.key !== 'hohland').flatMap(entry =>
+    return storageQuickGroups[group].filter(e => e.include_all).flatMap(entry =>
       storageQuickJobs(items, group, entry.key, dryState, now).map(job =>
-        entry.key === 'cheddar' ? {...job, product:'Сыр'} : job));
+        entry.batch_label ? {...job, product:entry.batch_label} : job));
   }
   const entry = storageQuickGroups[group].find(value => value.key === key);
   if (!entry) throw new Error('Выберите продукт.');
@@ -140,39 +99,33 @@ function storageQuickJobs(items, group, key, dryState, now = new Date(), selecti
   const jobs = [];
   for (const [index,timer] of (entry.timers || [{}]).entries()) {
     if (paired && selection !== 'both' && selection !== String(index + 1)) continue;
-    const item = timer.custom ? {name: timer.product || 'Соус'} : storageQuickItem(timer.name ? {label:timer.name} : entry, items);
-    const mode = timer.custom
+    const start=quickStart(timer,now);
+    const custom=timer.kind==='custom';
+    const item=custom?null:storageQuickItem({label:entry.label,names:timer.catalog.split('|')},items);
+    const mode = custom
       ? {id:'production', label: timer.hold ? 'Темперирование' : 'Хранение', hours:timer.hours,
           temperingHours:timer.hold || null, readyHours:timer.hold || null,
           readyLabel:timer.hold ? 'Использовать с' : null, endLabel:'Списать до'}
-      : storageQuickMode(item, group, key, dryState, paired && index === 0);
-    if (timer.hours && (mode.hours !== timer.hours || (mode.temperingHours ?? 0) !== (timer.hold ?? 0))) {
+      : storageQuickMode(item,timer.kind,entry.rule,dryState,timer.kind==='prep');
+    if (timer.hours && (mode.hours !== timer.hours || (mode.temperingHours ?? 0) !== (entry.rule==='jalapeno-dry'&&dryState==='held'?0:timer.hold))) {
       throw new Error(entry.label + ': срок в каталоге не совпадает с таймером №' + (index+1) +
         '. Проверьте каталог перед печатью.');
     }
-    const start = storageQuickPrintDate(group, now, timer.at);
-    const product = group === 'defrost' ? item.name :
-      timer.product || entry.label;
+    const product=timer.product;
+    if(timer.start!=='fixed')mode.relativeMinutes=timer.start==='now'?0:timer.offset;
     jobs.push({product, start, mode, rows:BK8Label.stages(start, mode)});
   }
   if (!jobs.length) throw new Error('Выберите таймер.');
   return jobs;
 }
 
-function storageBuildQuickPrint() {
+function storageBuildQuickPrint(rows) {
   const panel = document.getElementById('storageQuickPrint');
   if (!panel) return;
   const manual = document.getElementById('storageManual');
   panel.innerHTML = `
     <div class="storage-shortcuts">
-      <button type="button" data-quick-group="defrost" aria-expanded="false" aria-controls="storageQuickEditor">
-        <span>Сегодня · 20:00</span>Быстрая печать разморозки</button>
-      <button type="button" data-quick-group="closing" aria-expanded="false" aria-controls="storageQuickEditor">
-        <span>На завтра · 08:00</span>Таймеры на закрытие</button>
-      <button type="button" data-quick-group="tube" aria-expanded="false" aria-controls="storageQuickEditor">
-        <span>На завтра · 09:00</span>Таймеры на тубы</button>
-      <button type="button" data-quick-group="dip" aria-expanded="false" aria-controls="storageQuickEditor">
-        <span>На завтра · 09:00</span>Соусы дип · 5 дней</button>
+      ${rows.filter(t=>t.active).map(t=>'<button type="button" data-quick-group="'+storageSafeText(t.id)+'" aria-expanded="false" aria-controls="storageQuickEditor"><span>'+storageSafeText(t.description)+'</span>'+storageSafeText(t.title)+'</button>').join('')}
     </div>
     <div id="storageQuickEditor" hidden>
       <label for="storageQuickProduct">Продукт</label>
@@ -221,7 +174,7 @@ function storageBuildQuickPrint() {
   function render() {
     if (!group) return;
     const all = product.value === 'all';
-    byId('storageDry').hidden = product.value !== 'jalapeno-dry' && !(all && group === 'closing');
+    byId('storageDry').hidden = !storageQuickGroups[group].some(p=>p.rule==='jalapeno-dry'&&(all?p.include_all:p.key===product.value));
     if (all) editor.appendChild(preview);
     else editor.insertBefore(preview,status);
     byId('storagePair').hidden = storageQuickGroups[group].find(e => e.key === product.value)?.timers?.length !== 2;
@@ -252,8 +205,9 @@ function storageBuildQuickPrint() {
     buttons.forEach(button => button.setAttribute('aria-expanded', String(button.dataset.quickGroup === group)));
     if (!group) return;
     product.replaceChildren(...storageQuickGroups[group].map(entry => new Option(entry.label,entry.key)));
-    product.prepend(new Option('Все продукты','all'));
-    product.value = 'all';
+    const total=storageQuickGroups[group].filter(p=>p.include_all).reduce((n,p)=>n+p.timers.length,0);
+    if(total<=20)product.prepend(new Option('Все продукты','all'));
+    product.selectedIndex = 0;
     timer.value = 'both';
     dry.value = '';
     displayed = '';
@@ -266,13 +220,13 @@ function storageBuildQuickPrint() {
   timer.addEventListener('change', render);
   count.addEventListener('input', showCount);
   dry.addEventListener('change', render);
-  document.addEventListener('bk8:storage-updated', render);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+  panel.refresh=render;
   send.addEventListener('click', () => {
+    if(panel.loading){status.textContent='Обновляем сроки, повторите через секунду.';return;}
     if (!count.reportValidity()) return;
     try {
       const jobs = current();
-      if (JSON.stringify(jobs) !== displayed) {
+      if (!displayed || JSON.stringify(jobs.map(j=>[j.product,j.mode])) !== JSON.stringify(JSON.parse(displayed).map(j=>[j.product,j.mode])) || jobs.some((j,i)=>j.mode.relativeMinutes==null&&j.start.toISOString()!==JSON.parse(displayed)[i].start)) {
         render();
         status.textContent = 'Дата или сроки изменились. Проверьте предпросмотр и нажмите «Печать» ещё раз.';
         return;
@@ -285,4 +239,31 @@ function storageBuildQuickPrint() {
   });
 }
 
-storageBuildQuickPrint();
+async function refreshQuick(){
+  const panel=document.getElementById('storageQuickPrint')
+  if(!panel||panel.loading)return
+  panel.loading=true
+  try{
+    const {SUPABASE_URL:url,SUPABASE_ANON_KEY:key}=window.APP_CONFIG
+    const response=await fetch(url+'/rest/v1/rpc/quick_list',{
+      cache:'no-store',signal:AbortSignal.timeout(10000),headers:{apikey:key,Authorization:'Bearer '+key}})
+    if(!response.ok)throw Error()
+    const rows=await response.json()
+    configureQuick(rows)
+    const snapshot=JSON.stringify(rows)
+    if(panel.snapshot!==snapshot){
+      document.getElementById('storageManual').hidden=false
+      storageBuildQuickPrint(rows)
+      panel.snapshot=snapshot
+    }else panel.refresh?.()
+  }catch{
+    panel.snapshot=null
+    panel.textContent='Не удалось проверить быстрые плашки. Быстрая печать отключена. Обновите страницу.'
+    document.getElementById('storageManual').hidden=false
+  }finally{panel.loading=false}
+}
+if(document.getElementById('storageQuickPrint')){
+  document.addEventListener('bk8:storage-updated',refreshQuick)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshQuick()})
+  refreshQuick()
+}
