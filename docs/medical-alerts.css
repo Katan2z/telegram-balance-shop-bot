@@ -1,4 +1,13 @@
 .employee-medical-alerts{grid-column:1/-1}
+#employeeMedicalAlertsCard{padding:0 16px!important}
+#employeeMedicalAlertsCard summary{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative;z-index:1;list-style:none;padding:15px 0}
+#employeeMedicalAlertsCard summary::-webkit-details-marker{display:none}
+#employeeMedicalAlertsCard summary::after{content:"⌄";font-size:21px;margin-left:auto}
+#employeeMedicalAlertsCard[open] summary::after{transform:rotate(180deg)}
+#medicalCounts{display:flex;flex-wrap:wrap;gap:4px 12px;color:#764b09;font-weight:700;font-size:13px}
+#medicalCounts b{color:#ab2819}
+#employeeMedicalAlertsList{max-height:48vh;overflow:auto;margin-bottom:16px}
+@media(max-width:600px){#employeeMedicalAlertsCard summary{display:grid;grid-template-columns:1fr auto;gap:5px}#employeeMedicalAlertsCard summary::after{grid-column:2;grid-row:1/3}}
 .employee-medical-alerts-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .employee-medical-alerts-head h2{margin:0}
 .employee-medical-alerts-list{display:grid;gap:9px;margin-top:14px}

@@ -317,7 +317,7 @@ function emp2EnsureMedicalAlertsCard() {
   if (!grid) return null;
   let card = document.getElementById("employeeMedicalAlertsCard");
   if (!card) {
-    grid.insertAdjacentHTML("afterbegin", `<article class="card employee-medical-alerts" id="employeeMedicalAlertsCard"><div class="employee-medical-alerts-head"><div><p class="label">Контроль документов</p><h2>🩺 Сан справки</h2></div><button class="tasks-refresh" id="employeeMedicalAlertsRefresh" type="button">Обновить</button></div><div id="employeeMedicalAlertsList" class="employee-medical-alerts-list"><p class="muted">Загрузка…</p></div></article>`);
+    grid.insertAdjacentHTML("afterbegin", `<details class="card employee-medical-alerts" id="employeeMedicalAlertsCard"><summary><strong>🩺 Сансправки</strong><span id="medicalCounts" aria-live="polite">Загрузка…</span></summary><button class="tasks-refresh" id="employeeMedicalAlertsRefresh" type="button">Обновить</button><div id="employeeMedicalAlertsList" class="employee-medical-alerts-list"><p class="muted">Загрузка…</p></div></details>`);
     card = document.getElementById("employeeMedicalAlertsCard");
     document.getElementById("employeeMedicalAlertsRefresh").onclick = () => emp2LoadMedicalAlerts().catch(() => {});
   }
@@ -327,10 +327,18 @@ function emp2EnsureMedicalAlertsCard() {
 async function emp2LoadMedicalAlerts() {
   if (!emp2EnsureMedicalAlertsCard()) return;
   const root = document.getElementById("employeeMedicalAlertsList");
-  const [profiles, records] = await Promise.all([
-    supabaseFetch("employee_profiles?activation_status=eq.active&select=id,full_name"),
-    supabaseFetch("employee_medical_records?select=employee_profile_id,sanitary_certificate_expires_on,sanitary_minimum_expires_on,fluorography_expires_on"),
-  ]);
+  const counts = document.getElementById("medicalCounts");
+  let profiles, records;
+  try {
+    [profiles, records] = await Promise.all([
+      supabaseFetch("employee_profiles?activation_status=eq.active&select=id,full_name"),
+      supabaseFetch("employee_medical_records?select=employee_profile_id,sanitary_certificate_expires_on,sanitary_minimum_expires_on,fluorography_expires_on"),
+    ]);
+  } catch {
+    counts.textContent = "Не удалось обновить";
+    root.replaceChildren();
+    return;
+  }
   const names = new Map((profiles || []).map(profile => [Number(profile.id), profile.full_name || "Сотрудник"]));
   const alerts = [];
   (records || []).forEach(record => emp2MedicalFields.forEach(([key, label]) => {
@@ -340,6 +348,10 @@ async function emp2LoadMedicalAlerts() {
     alerts.push({ profileId: Number(record.employee_profile_id), name: names.get(Number(record.employee_profile_id)) || "Сотрудник", label, date: record[key], days });
   }));
   alerts.sort((a, b) => a.days - b.days || a.name.localeCompare(b.name, "ru"));
+  const expired = alerts.filter(alert => alert.days < 0).length;
+  counts.innerHTML = alerts.length
+    ? `<b>Просрочено: ${expired}</b><span>Истекает за ${EMP2_MEDICAL_WARNING_DAYS} дн.: ${alerts.length - expired}</span>`
+    : 'Нет предупреждений';
   if (!alerts.length) {
     root.innerHTML = `<div class="employee-medical-alerts-ok"><strong>Всё в порядке</strong><span>В ближайшие ${EMP2_MEDICAL_WARNING_DAYS} дней документы не истекают.</span></div>`;
     return;
