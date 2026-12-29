@@ -27,7 +27,7 @@
     return rows;
   }
 
-  const fields = ['hours','temperingHours','readyHours','readyLabel','endLabel'];
+  const fields = ['relativeMinutes','hours','temperingHours','readyHours','readyLabel','endLabel'];
   function label({product, start, mode}) {
     stages(start, mode);
     if (!product.trim()) throw new Error('Выберите продукт.');
@@ -55,7 +55,7 @@
     } else if (jobs.length > 2 && jobs.length <= 20) {
       const payload = JSON.stringify(jobs.map(job => {
         const {product,hours,temperingHours,readyHours,readyLabel,endLabel} = label(job);
-        return [product,+job.start,hours,temperingHours,readyHours,readyLabel,endLabel === 'Списать до' ? 1 : endLabel];
+        return [product,+job.start,hours,temperingHours,readyHours,readyLabel,endLabel === 'Списать до' ? 1 : endLabel,job.mode.relativeMinutes];
       }));
       params.set('batch', btoa(String.fromCharCode(...new TextEncoder().encode(payload))));
       params.set('size', jobs.length);
@@ -63,7 +63,7 @@
     return target.href;
   }
 
-  function read(params) {
+  function read(params, now=new Date()) {
     checkCount(Number(params.get('count') ?? 1));
     const paired = params.has('pair');
     const batch = params.has('batch');
@@ -71,9 +71,9 @@
     if (batch) {
       if (paired || params.has('product')) throw new Error('Смешаны задания печати.');
       const bytes = Uint8Array.from(atob(params.get('batch')), c=>c.charCodeAt(0));
-      data = JSON.parse(new TextDecoder().decode(bytes)).map(([product,time,hours,temperingHours,readyHours,readyLabel,endLabel])=>{
+      data = JSON.parse(new TextDecoder().decode(bytes)).map(([product,time,hours,temperingHours,readyHours,readyLabel,endLabel,relativeMinutes])=>{
         if (!Number.isFinite(time)) throw new Error('Проверьте время.');
-        return {product,start:new Date(time).toISOString(),hours,temperingHours,readyHours,readyLabel,
+        return {product,relativeMinutes,start:new Date(time).toISOString(),hours,temperingHours,readyHours,readyLabel,
           endLabel:endLabel === 1 ? 'Списать до' : endLabel};
       });
     }
@@ -88,7 +88,9 @@
       for (const key of fields) {
         if (item[key] != null) mode[key] = key.endsWith('Label') ? String(item[key]) : Number(item[key]);
       }
-      return {product:item.product.trim(), rows:stages(new Date(item.start), mode)};
+      const shift=mode.relativeMinutes;
+      if(shift!=null&&(!Number.isInteger(shift)||shift<0||shift>99999))throw Error('Неверный сдвиг');
+      return {product:item.product.trim(), rows:stages(shift==null?new Date(item.start):new Date(+now+shift*60000), mode)};
     });
   }
   root.BK8Label = {format, stages, url, read};

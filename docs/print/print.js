@@ -165,6 +165,11 @@
     state('busy','Отправка','Не закрывайте вкладку. Отправляем: ' + (count * canvases.length) + ' шт.');
     try {
       // Encode the whole set first; the RP215 transport allows only one send per session.
+      if(productionMode) BK8Label.read(params).forEach(({product,rows},i)=>{
+        const lines=rows.map(row=>row.label+': '+row.value);
+        drawLabel(canvases[i],product,lines);
+        if(canvases[i].info)canvases[i].info.textContent=lines.join('\n');
+      });
       const parts = canvases.map(canvas => BK8Print.encodeRasterJob(canvas,count));
       const job = new Uint8Array(parts.reduce((sum,part) => sum + part.length,0));
       let offset = 0;
@@ -233,6 +238,7 @@
         info.innerHTML = '<strong></strong><span></span>';
         info.querySelector('strong').textContent = product;
         info.querySelector('span').textContent = lines.join('\n');
+        canvases[index].info=info.querySelector('span');
         if (index && !batch) info.appendChild(canvases[index]);
       });
     }

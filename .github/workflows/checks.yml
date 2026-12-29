@@ -46,6 +46,9 @@ jobs:
       - run: node tests/admin_balance_database.mjs
         env:
           PGLITE_CI: '1'
+      - run: node tests/quick_tiles.mjs
+        env:
+          PGLITE_CI: '1'
       - run: node tests/storage_catalog_database.mjs
         env:
           PGLITE_CI: '1'

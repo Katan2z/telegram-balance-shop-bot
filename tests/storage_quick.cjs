@@ -4,9 +4,11 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const ctx = {URL, Date, btoa, atob, TextEncoder, TextDecoder, window:{STORAGE_ITEMS:[]},document:{getElementById:()=>null,querySelector:()=>null}};
-for (const name of ['storage-times','storage-label','storage-calculator','storage-quick']) {
+for (const name of ['quick-config','storage-times','storage-label','storage-calculator','storage-quick']) {
   vm.runInNewContext(fs.readFileSync('docs/'+name+'.js','utf8'),ctx);
 }
+const tiles=JSON.parse(fs.readFileSync('docs/migrations/20261229_quick_tiles.sql','utf8').split('$seed$')[1]);
+ctx.configureQuick(tiles);
 const items = ctx.window.STORAGE_ITEMS;
 const now = new Date(2026,11,31,23,59,59,999);
 const pair = (key,rows=items,which='both',date=now) => ctx.storageQuickJobs(rows,'closing',key,'',date,which);
@@ -20,8 +22,8 @@ test('local dates are calendar dates before/after 20:00, month end, leap day and
   for (const [year,month,day] of [[2026,11,31],[2026,0,31],[2028,1,28],[2028,1,29],[2026,2,29],[2026,9,25]]) {
     for(const hour of [0,8,19,20,23]) {
       const current = new Date(year,month,day,hour,32,14,55);
-      assert.equal(+ctx.storageQuickPrintDate('defrost',current),+new Date(year,month,day,20));
-      assert.equal(+ctx.storageQuickPrintDate('closing',current),+new Date(year,month,day+1,8));
+      assert.equal(+ctx.quickStart(tiles[0].products[0].timers[0],current),+new Date(year,month,day,20));
+      assert.equal(+ctx.quickStart(tiles[1].products[0].timers[0],current),+new Date(year,month,day+1,8));
       assert.equal(current.getMinutes(),32);
     }
   }
@@ -221,3 +223,36 @@ test('both launchers open the same job, blocking unavailable catalog',()=>{
   assert.throws(open,/каталога/);
   assert.deepEqual(urls,[link(job,3).href,link(job,3).href]);
 });
+test('dip uses actual print instant for each of eight names',()=>{
+ const jobs=ctx.storageQuickJobs(items,'dip','all','',now)
+ const at=new Date(2027,0,1,1,12)
+ const rows=ctx.BK8Label.read(link(jobs).searchParams,at)
+ assert.equal(rows.length,8)
+ rows.forEach((row,i)=>{
+  assert.equal(row.product,tiles[3].products[i].label)
+  assert.equal(+row.rows[0].date,+at)
+  assert.equal(+row.rows.at(-1).date,+at+120*3600000)
+ })
+})
+test('refresh filters inactive rows and fails closed on errors',async()=>{
+ const panel={},manual={}
+ ctx.document.getElementById=id=>id==='storageQuickPrint'?panel:manual
+ ctx.window.APP_CONFIG={SUPABASE_URL:'https://test',SUPABASE_ANON_KEY:'test'}
+ ctx.AbortSignal=AbortSignal
+ const rows=structuredClone(tiles)
+ rows[0].active=false
+ rows[3].products[0].active=false
+ ctx.fetch=async()=>({ok:true,json:async()=>rows})
+ ctx.storageBuildQuickPrint=()=>{}
+ await ctx.refreshQuick()
+ assert.equal(ctx.storageQuickJobs(items,'dip','all','',now).length,7)
+ assert.throws(()=>ctx.storageQuickJobs(items,'defrost','all','',now))
+ ctx.fetch=async()=>({ok:false})
+ await ctx.refreshQuick()
+ assert.match(panel.textContent,/отключена/)
+ assert.equal(manual.hidden,false)
+ const t={...tiles[3].products[0].timers[0],start:'offset',offset:90}
+ assert.equal(+ctx.quickStart(t,now),+now+5400000)
+ assert.throws(()=>ctx.quickStart({...t,hours:0},now))
+ assert.throws(()=>ctx.quickStart({...t,start:'fixed',time:'25:00'},now))
+})
