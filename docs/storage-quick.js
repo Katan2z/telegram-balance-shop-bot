@@ -107,7 +107,11 @@ function storageQuickJobs(items, group, key, dryState, now = new Date(), selecti
           temperingHours:timer.hold || null, readyHours:timer.hold || null,
           readyLabel:timer.hold ? 'Использовать с' : null, endLabel:'Списать до'}
       : storageQuickMode(item,timer.kind,entry.rule,dryState,timer.kind==='prep');
-    if (timer.hours && (mode.hours !== timer.hours || (mode.temperingHours ?? 0) !== (entry.rule==='jalapeno-dry'&&dryState==='held'?0:timer.hold))) {
+    // For drained jalapeños the selected state, not a static hold, controls tempering.
+    const conditional = entry.rule==='jalapeno-dry' && timer.kind==='production';
+    const expectedHold = conditional && dryState==='held' ? 0 : timer.hold;
+    const catalogHold = conditional && timer.hold===0 && dryState==='fresh';
+    if (mode.hours !== timer.hours || (!catalogHold && (mode.temperingHours ?? 0) !== expectedHold)) {
       throw new Error(entry.label + ': срок в каталоге не совпадает с таймером №' + (index+1) +
         '. Проверьте каталог перед печатью.');
     }

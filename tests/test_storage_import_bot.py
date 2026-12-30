@@ -16,6 +16,38 @@ class StorageImportBotTests(unittest.IsolatedAsyncioTestCase):
         await self.module.storage_command(message)
         self.assertFalse(self.module.awaiting)
 
+    async def test_preview_apply_reload_and_conflict(self):
+        import storage_catalog
+        message = SimpleNamespace(from_user=SimpleNamespace(id=self.owner), chat=SimpleNamespace(id=9,type='private'),
+                                  document=SimpleNamespace(file_name='ops.xlsx', file_size=20),
+                                  answer=AsyncMock(), answer_document=AsyncMock(), edit_reply_markup=AsyncMock())
+        bot = SimpleNamespace(download=AsyncMock())
+        parsed = {'items':[{'name':'Кукисы','prepHours':4321}], 'sha256':'a'*64, 'warnings':['720 часов']}
+        data = [{'revision':'v1','catalog':{'items':[{'name':'Сыр'}]}}]
+
+        def request(method, path, **kwargs):
+            if method == 'GET':
+                return data
+            payload = kwargs['json']
+            if payload['p_expected_revision'] != data[0]['revision']:
+                raise RuntimeError('CATALOG_CHANGED')
+            data[0] = {'revision':'v2','catalog':payload['p_catalog']}
+            return data[0]
+
+        with patch.object(storage_catalog.db,'request',side_effect=request), patch.object(self.module,'parse_storage',return_value=parsed):
+            for conflict in [True, False]:
+                await self.module.storage_command(message)
+                await self.module.storage_document(message,bot)
+                self.assertEqual(len(data[0]['catalog']['items']),1)
+                button = message.answer.call_args.kwargs['reply_markup'].inline_keyboard[0][0]
+                callback = SimpleNamespace(message=message,from_user=message.from_user,data=button.callback_data,answer=AsyncMock())
+                if conflict:
+                    data[0]['revision']='external'
+                with patch.object(self.module.log,'exception'):
+                    await self.module.storage_confirm(callback)
+                self.assertFalse(self.module.pending)
+                self.assertEqual(len(self.module.load_catalog()['items']),1 if conflict else 2)
+
     async def test_cancel_never_writes(self):
         self.module.pending['token'] = {'owner': self.owner, 'chat': 9, 'expires': float('inf')}
         message = SimpleNamespace(chat=SimpleNamespace(id=9), edit_reply_markup=AsyncMock())

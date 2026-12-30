@@ -39,6 +39,8 @@ function storageParseHours(text) {
   const value = storageClean(text).toLowerCase().replaceAll(",", ".");
   if (!value || value.includes("согласно")) return null;
   let total = 0;
+  const monthMatch = value.match(/(\d+(?:\.\d+)?)\s*мес(?:яц(?:ев|а|ы)?|\.)?(?![а-яё])/);
+  if (monthMatch) total += Number(monthMatch[1]) * 720;
   const dayMatch = value.match(/(\d+(?:\.\d+)?)\s*(?:день|дня|дней|сутки|суток|сут)/);
   const hourMatch = value.match(/(\d+(?:\.\d+)?)\s*(?:час|часа|часов|ч\.?)/);
   const minuteMatch = value.match(/(\d+(?:\.\d+)?)\s*(?:мин|минут|минуты)/);
@@ -91,7 +93,7 @@ function storageModesForItem(item) {
         storageHours: item.storageHours,
         temperingHours: storageTemperingHours(item.prepLabel),
         label: storageModeLabel(item.prepLabel, item.prepRaw),
-        place: storageModeLabel(item.prepPlace, item.storageRaw),
+        place: storageModeLabel(item.prepPlace, "—"),
       });
     }
   } else {
@@ -104,7 +106,7 @@ function storageModesForItem(item) {
         hours: movedHours,
         temperingHours: storageTemperingHours(item.prepRaw),
         label: storageModeLabel(item.prepRaw, "ТД"),
-        place: storageModeLabel(item.storageRaw, item.prepPlace),
+        place: storageModeLabel(item.storageRaw, "—"),
       });
     }
     const openedHours = item.openedHours || storageParseHours(item.prepLabel);

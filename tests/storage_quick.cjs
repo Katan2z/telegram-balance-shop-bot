@@ -51,6 +51,27 @@ test('two jalapeño conditions never share the wrong shelf life or add an extra 
 });
 const currentOnion = {...catalog('Лук нарезанный'),name:'Лук нарезанный полукольцами',prepHours:16,prepRaw:'ТД = 16 часов'};
 const currentItems = [...items,currentOnion];
+test('live zero hold preset still follows drained jalapeño catalog condition',()=>{
+  const live=structuredClone(tiles);
+  const timer=live.find(t=>t.id==='closing').products.find(p=>p.key==='jalapeno-dry').timers[0];
+  timer.hold=0;
+  ctx.configureQuick(live);
+  try {
+    assert.deepEqual(times(close('jalapeno-dry','fresh')),['08:00, 01.01','09:00, 01.01','10:00, 01.01']);
+    assert.deepEqual(times(close('jalapeno-dry','held')),['08:00, 01.01','10:00, 01.01']);
+    timer.hours=3;
+    assert.throws(()=>close('jalapeno-dry','fresh'),/не совпадает/);
+  } finally {ctx.configureQuick(tiles);}
+});
+test('month offsets and marking places belong to their own stages',()=>{
+  assert.equal(ctx.storageParseHours('6 месяцев + 1 час'),4321);
+  assert.equal(ctx.storageParseHours('1 мес. 15 дней'),1080);
+  const frozen=ctx.storageModesForItem({...catalog('Булочки в ассортименте'),prepPlace:''});
+  assert.equal(frozen.find(m=>m.id==='defrost').place,'—');
+  const moved=ctx.storageModesForItem({prepHours:12,prepPlace:'Холодильник',storageRaw:'',productionLabel:'ТД = 2 часа',productionPlace:'Пэн'});
+  assert.equal(moved.find(m=>m.id==='moved').place,'—');
+  assert.equal(moved.find(m=>m.id==='production').place,'Пэн');
+});
 const expectedPairs = {
   tomato:[['09:00, 01.01','21:00, 01.01'],['10:00, 01.01','13:00, 01.01']],
   salad:[['08:00, 01.01','20:00, 01.01'],['08:00, 01.01','09:00, 01.01','11:00, 01.01']],
