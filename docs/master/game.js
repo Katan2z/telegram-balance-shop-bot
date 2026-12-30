@@ -4,7 +4,7 @@ function amount(item){
  return m?Number(m[1]):1
 }
 function portions(r){
- return steps(r).flatMap(x=>Array.from({length:amount(x)},(_,i)=>({...x,part:i+1,total:amount(x)})))
+ return steps(r)
 }
 function undo(){
  if(s.phase!=='play'||!s.built.length)return
@@ -35,18 +35,24 @@ function pick(n){
  }
  s.built.push(want);s.index++
  save();draw()
- const portion=want.total>1?want.part+' из '+want.total:want.quantity||''
+ const portion=want.quantity||''
  feedback(s.index===list.length?'Всё на месте! Отдай заказ.':'✓ '+n+' '+portion,true)
 }
 function monitor(r){
  return '<section class="monitor"><div><small>ЗАКАЗ № '+String(s.number).padStart(3,'0')+'　/　'+(mode==='learn'?'ОБУЧЕНИЕ':'СЕРИЯ '+s.series)+'</small><h2>'+esc(r.name)+'</h2></div><b id="time">∞</b><button data-act="exit">Выйти</button></section>'
 }
 const recipes=JSON.parse(document.querySelector('#recipes').textContent).recipes.filter(r=>!r.spicy&&!/остр|spicy|халапень/i.test(r.name+' '+JSON.stringify(r.assembly)))
+// Unidentified sauce is not a playable ingredient.
+for(const r of recipes){
+ for(const [side,items] of Object.entries(r.assembly)){
+  r.assembly[side]=items.filter(i=>i.ingredient!=='Соус по схеме')
+ }
+}
 function steps(r){
  const out=r.base?[{side:'base',ingredient:r.base}]:[]
  for(const [side,items] of Object.entries(r.assembly)){
   if(r.bread)out.push({side,ingredient:r.bread})
-  out.push(...items.map(i=>({...i,side,quantity:i.alternative&&s.turns?i.alternative:i.quantity})))
+  out.push(...items.map(i=>({...i,side})))
  }
  return out
 }
@@ -55,7 +61,7 @@ const names=[...new Set(recipes.flatMap(r=>[r.base||r.bread,...Object.values(r.a
 if(!names.includes('Булочка Воппер'))names.push('Булочка Воппер')
 const categories=[/Булочка|Тортилья/,/Котлета|Наггетсы|Стрипсы|Креветки|Картофель фри/,/Соус|Майонез|Кетчуп/,/^Сыр /,/.*/]
 const group=n=>categories.findIndex(re=>re.test(n))
-const color=n=>/по схеме/.test(n)?'#74797c':/Белые грибы/.test(n)?'#b68d50':/Бургер|Гриль/.test(n)?'#ed9441':/Креветки/.test(n)?'#fa8c61':/Томат|Кетчуп/.test(n)?'#eb4030':/брусника/.test(n)?'#a51a49':/свежий/.test(n)?'#c88cbd':/Огурцы/.test(n)?'#438737':/Салат/.test(n)?'#86bb35':/Чеддер|горчичный|4 Сыра/.test(n)?'#ffb11b':/Куриная|Наггетсы|хрустящий/.test(n)?'#c67221':group(n)===1?'#79391d':group(n)===0?'#eea044':'#ffe6ac'
+const color=n=>/Белые грибы/.test(n)?'#b68d50':/Бургер|Гриль/.test(n)?'#ed9441':/Креветки/.test(n)?'#fa8c61':/Томат|Кетчуп/.test(n)?'#eb4030':/брусника/.test(n)?'#a51a49':/свежий/.test(n)?'#c88cbd':/Огурцы/.test(n)?'#438737':/Салат/.test(n)?'#86bb35':/Чеддер|горчичный|4 Сыра/.test(n)?'#ffb11b':/Куриная|Наггетсы|хрустящий/.test(n)?'#c67221':group(n)===1?'#79391d':group(n)===0?'#eea044':'#ffe6ac'
 const sideName={top:'Верх',bottom:'Низ',base:'Основа'}
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const key=()=> 'bk8-shift3:'+player
@@ -70,6 +76,11 @@ function save(){try{localStorage.setItem(key(),JSON.stringify(s))}catch{$('warni
 function load(){
  try{s=JSON.parse(localStorage.getItem(key()))}catch{s=null}
  s??={lesson:0,best:0,points:0,series:0}
+ if(s.built?.some(i=>i.part)){
+  s.built=s.built.filter(i=>i.part===1&&i.ingredient!=='Соус по схеме').map(({part,total,...item})=>item)
+  s.index=s.built.length
+  save()
+ }
  mode=s.mode||'learn';side=s.side||'bottom'
  draw()
 }
@@ -145,7 +156,7 @@ function draw(){
  root.innerHTML=`<article class="welcome"><div class="lights" aria-hidden="true"></div><small>BK8 • НОВАЯ СМЕНА</small><h1>Бургер<br>мастер</h1><div class="hero"><div class="stack">${['Булочка','Котлета','Сыр Чеддер','Салат','Томат','Булочка'].map(layer).join('')}</div></div></article>
  <div class="options">
  ${[['learn','Обучение','С рецептом · без таймера'],['test','Испытание','90 секунд · на рекорд']].map(([k,a,b])=>`<button data-mode="${k}" class="choice ${mode===k?'active':''}"><b>${a}</b><span>${b}</span></button>`).join('')}
- </div><label class="dose">Серый соус на схеме<select id="dose"><option value="press">2 нажатия</option><option value="turn" ${s.turns?'selected':''}>3 оборота</option></select></label>${mode==='learn'?'<select id="dish" aria-label="Выбери блюдо">'+recipes.map((r,i)=>'<option value="'+i+'" '+(i===s.lesson%recipes.length?'selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select>':''}<button class="main" data-act="start">▶ Играть</button>${leaders()}`
+ </div>${mode==='learn'?'<select id="dish" aria-label="Выбери блюдо">'+recipes.map((r,i)=>'<option value="'+i+'" '+(i===s.lesson%recipes.length?'selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select>':''}<button class="main" data-act="start">▶ Играть</button>${leaders()}`
  return
  }
  const list=portions(r),done=s.phase==='done'
@@ -158,7 +169,7 @@ function draw(){
  return
  }
  root.innerHTML=head+`<div class="line"><progress value="${s.index}" max="${list.length}"></progress><b>${s.index}/${list.length}</b></div>
- <div id="feedback" aria-live="polite">${s.index?'Выбрано: '+(r.assembly.top?sideName[side]:'Основа'):'1 нажатие = 1 единица · граммы целой порцией'}</div>
+ <div id="feedback" aria-live="polite">${s.index?'Выбрано: '+(r.assembly.top?sideName[side]:'Основа'):'1 нажатие = вся порция'}</div>
  <div class="station ${mode==='learn'&&!s.hideHints?'open':''}">
  ${mode==='learn'?ticket(r,steps(r)):''}
  ${counter(r,s.built)}</div>
@@ -186,7 +197,6 @@ $('game').onclick=e=>{
  }
  if(d.act==='serve')return handoff()
  if(d.act==='undo')return undo()
- if(d.act==='start'&&$('dose'))s.turns=$('dose').value==='turn'
  if(d.act==='start'&&$('dish'))s.lesson=Number($('dish').value)
  if(d.act==='start'||d.act==='next')return start(d.act==='next')
  if(d.act==='exit'){s.phase=null;save()}

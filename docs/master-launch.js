@@ -43,7 +43,7 @@
     if (document.getElementById('masterDialog')) return;
     const dialog = document.createElement('dialog');
     dialog.id = 'masterDialog';
-    dialog.innerHTML = '<button type="button">← Вернуться в BK8 Staff</button><iframe title="Бургер-мастер" src="master/index.html?v=2"></iframe>';
+    dialog.innerHTML = '<button type="button">← Вернуться в BK8 Staff</button><iframe title="Бургер-мастер" src="master/index.html?v=3"></iframe>';
     dialog.querySelector('button').onclick = () => dialog.close();
     dialog.onclose = () => { dialog.remove(); launch.focus({preventScroll:true}); loadScores(); };
     document.body.append(dialog);
