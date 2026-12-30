@@ -29,7 +29,8 @@ def preview_text(changes, retained, warnings):
               'defrostType': 'Режим дефроста', 'prepLabel': 'Упаковка/маркировка', 'prepPlace': 'Место',
               'productionLabel': 'Производство', 'productionPlace': 'Место на производстве',
               'prepHours': 'Расчёт подготовки, ч', 'defrostHours': 'Расчёт разморозки, ч',
-              'storageHours': 'Расчёт хранения, ч', 'productionHours': 'Расчёт производства, ч'}
+              'storageHours': 'Расчёт хранения, ч', 'productionHours': 'Расчёт производства, ч',
+              'openedHours': 'После вскрытия, ч', 'productionVariants': 'Условия производства'}
     lines = [f'Изменений/новых продуктов: {len(changes)}. Продуктов вне файла сохранено: {retained}.', '']
     for change in changes:
         lines.append(('Новый: ' if change['old'] is None else 'Изменён: ') + change['name'])

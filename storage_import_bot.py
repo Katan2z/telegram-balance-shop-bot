@@ -92,7 +92,12 @@ async def storage_document(message, bot):
         await message.answer(html.escape(summary), reply_markup=keyboard)
         awaiting.pop(OWNER_ID, None)
     except ValueError as error:
-        await message.answer(html.escape(f'Таблица не применена:\n{str(error)[:3300]}'))
+        report = f'Таблица не применена:\n{error}'
+        if len(report) > 3300:
+            await message.answer_document(BufferedInputFile(report.encode(), filename='storage-errors.txt'),
+                                          caption='Таблица не применена. Все ошибки — в файле.')
+        else:
+            await message.answer(html.escape(report))
     except Exception:
         log.exception('Storage import preview failed')
         await message.answer('Не удалось подготовить обновление. Текущие сроки не изменены. Если команда новая, сначала нужно применить миграцию 20261018_storage_times.sql.')
@@ -120,8 +125,8 @@ async def storage_confirm(callback):
         await callback.answer('Отменено. Сроки не изменены.')
         return
     busy.add(OWNER_ID)
-    await callback.answer('Сохраняю…')
     try:
+        await callback.answer('Сохраняю…')
         result = await asyncio.to_thread(publish_catalog, item)
         if not isinstance(result, dict) or not result.get('revision'):
             raise RuntimeError('No catalog revision returned')

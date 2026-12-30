@@ -9,11 +9,17 @@ from openpyxl import load_workbook
 
 
 def clean(value):
-    return re.sub(r'\s+', ' ', str(value or '')).strip()
+    return re.sub(r'\s+', ' ', '' if value is None else str(value)).strip()
 
 
 def name_key(value):
     return clean(value).casefold().replace('ё', 'е')
+
+
+MONTH = r'мес(?:яц(?:ев|а|ы)?|\.)?(?![а-яё])'
+DURATION = re.compile(
+    rf'(\d+(?:\.\d+)?)\s*({MONTH}|день|дня|дней|дей|сутки|суток|сут|часа|часов|час|ч\.?|минуты|минут|минута|мин\.?)(?![а-яё])'
+)
 
 
 def hours(value):
@@ -21,15 +27,34 @@ def hours(value):
     if not text or text == '-' or 'согласно' in text:
         return None
     # Parentheses describe temperature, tempering or container, not extra shelf life.
-    text = text.split('(')[0]
-    if re.search(r'[-−]\s*\d', text):
+    text, _, note = text.partition('(')
+    if note and (not note.endswith(')') or re.search(r'\)\s*(?:\d|[+/\-]|или)|^(?:или\s*)?\d+\s*(?:мес|дн|час|мин)', note)):
+        raise ValueError(f'Неоднозначный срок: {value}')
+    if re.search(r'[-−–—]\s*\d', text):
         raise ValueError(f'Отрицательный или интервальный срок: {value}')
     if re.search(r'\d\s*[-–/]\s*\d', text):
         raise ValueError(f'Неоднозначный срок: {value}')
-    matches = re.findall(r'(\d+(?:\.\d+)?)\s*(день|дня|дней|дей|сутки|суток|сут|часа|часов|час|ч\.?|минуты|минут|минута|мин\.?)', text)
+    matches = list(DURATION.finditer(text))
     if not matches:
         raise ValueError(f'Не удалось прочитать срок: {value}')
-    total = sum(float(number) * (24 if unit.startswith(('д', 'сут')) else 1/60 if unit.startswith('мин') else 1) for number, unit in matches)
+    # OPS uses П/Т/Д = 6ч./48ч. for consecutive stages, not alternatives.
+    staged = bool(re.match(r'п/[тt]/д\s*=', text))
+    total, previous, end = 0, float('inf'), 0
+    for match in matches:
+        gap = text[end:match.start()].strip()
+        if (not end and not re.fullmatch(r'(?:(?:п/[тt]/д|тд|д)\s*=)?', gap)) or (
+                end and gap not in ('', 'и', '+', '.') and not (staged and gap == '/')):
+            raise ValueError(f'Неоднозначный срок: {value}')
+        number, unit = match.groups()
+        scale = (720 if unit.startswith('мес') else 24 if unit.startswith(('д', 'сут'))
+                 else 1/60 if unit.startswith('мин') else 1)
+        if float(number) <= 0 or (not staged and scale >= previous):
+            raise ValueError(f'Недопустимый срок: {value}')
+        total += float(number) * scale
+        previous, end = scale, match.end()
+    tail = text[end:].strip(' .')
+    if tail and not re.fullmatch(r'- в пэне(?: с крышкой)?|в диспенсере(?: комбо-машины)?', tail):
+        raise ValueError(f'Неоднозначный срок: {value}')
     if not 0 < total <= 24 * 365:
         raise ValueError(f'Недопустимый срок: {value}')
     return total
@@ -60,7 +85,8 @@ def parse_storage(path):
             raise ValueError('Структура не совпадает с шаблоном OPS: ожидаются колонки A–I и заголовки в строке 5.')
         rows, errors, warnings, seen = [], [], [], set()
         for number, cells in enumerate(sheet.iter_rows(min_row=6, max_col=9), 6):
-            values = [clean(cell.value) for cell in cells]
+            raw = ['' if cell.value is None else str(cell.value) for cell in cells]
+            values = [clean(v) for v in raw]
             name, prep, kind, defrost, storage, label, place, production, production_place = values
             if not name:
                 continue
@@ -69,7 +95,7 @@ def parse_storage(path):
             if production.casefold() == 'маркировка':
                 continue  # Section header, not a product.
             try:
-                if any(len(value) > 3000 for value in values):
+                if any(len(value) > 3000 for value in raw):
                     raise ValueError('Слишком длинное значение в ячейке.')
                 if any(cell.data_type == 'f' for cell in cells):
                     raise ValueError('Формулы не поддерживаются. Пришлите таблицу со значениями.')
@@ -82,6 +108,8 @@ def parse_storage(path):
                 prep_hours = hours(prep)
                 if frozen and prep_hours is None and defrost_hours and storage_hours:
                     prep_hours = defrost_hours + storage_hours
+                    if prep_hours > 24 * 365:
+                        raise ValueError('Суммарный срок превышает 365 дней.')
                 if frozen and all(v is not None for v in (prep_hours, defrost_hours, storage_hours)) and abs(prep_hours - defrost_hours - storage_hours) > .001:
                     raise ValueError('Общий срок не равен размораживанию + хранению.')
                 if not frozen:
@@ -96,15 +124,17 @@ def parse_storage(path):
                 row = dict(name=name, prepHours=prep_hours, defrostType=kind if frozen else '',
                            openedHours=hours(label) if not frozen else None,
                            defrostHours=defrost_hours, storageHours=storage_hours,
-                           prepRaw=prep, defrostRaw=defrost if frozen else '', storageRaw=storage,
-                           prepLabel=label, prepPlace=place, productionHours=variants[0]['hours'] if len(variants) == 1 else None,
-                           productionLabel=production, productionPlace=production_place, sourceRow=number,
+                           prepRaw=raw[1], defrostRaw=raw[3] if frozen else '', storageRaw=raw[4],
+                           prepLabel=raw[5], prepPlace=raw[6], productionHours=variants[0]['hours'] if len(variants) == 1 else None,
+                           productionLabel=raw[7], productionPlace=raw[8], sourceRow=number,
                            productionVariants=variants)
                 rows.append(row)
+                if any(re.search(r'\d\s*'+MONTH, v, re.I) for v in (prep, defrost, storage, label, production)):
+                    warnings.append(f'Строка {number} ({name}): 1 месяц = 30 дней = 720 часов.')
             except ValueError as error:
                 errors.append(f'Строка {number} ({name}): {error}')
         if errors:
-            raise ValueError('\n'.join(errors[:15]))
+            raise ValueError('\n'.join(errors))
         if not rows:
             raise ValueError('В файле не найдены продукты.')
         if len(rows) > 2000:
@@ -124,11 +154,17 @@ def merge_catalog(existing, imported):
     positions = {name_key(row['name']): i for i, row in enumerate(result)}
     changes = []
     fields = ('prepRaw', 'defrostRaw', 'storageRaw', 'defrostType', 'prepLabel', 'prepPlace', 'productionLabel', 'productionPlace',
-              'prepHours', 'defrostHours', 'storageHours', 'productionHours')
+              'prepHours', 'defrostHours', 'storageHours', 'productionHours', 'openedHours', 'productionVariants')
     for row in imported:
         index = positions.get(name_key(row['name']))
         old = result[index] if index is not None else None
-        changed = [field for field in fields if clean((old or {}).get(field)) != clean(row.get(field))]
+        changed = []
+        for field in fields:
+            before, after = (old or {}).get(field), row.get(field)
+            if isinstance(before, str) and isinstance(after, str):
+                before, after = clean(before), clean(after)
+            if before != after:
+                changed.append(field)
         if old is None or changed:
             changes.append({'name': row['name'], 'old': old, 'new': row, 'fields': changed})
         if index is None:
