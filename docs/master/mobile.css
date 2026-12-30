@@ -1,0 +1,82 @@
+body.playing{background:#183c38}.playing main.app,.playing main{background:#f5efdf;border:0;box-shadow:none;padding:10px}
+.playing header{display:none}
+.playing section.monitor,section.monitor{background:#192d2b;color:#fff4d8;border:4px solid #465350;display:flex;align-items:center;justify-content:space-between;border-radius:16px;padding:10px 15px;flex-direction:row;gap:12px;box-shadow:0 4px #102d26;margin:0 0 12px}
+section.monitor small{display:block;color:#ffca62;font:700 12px monospace}
+section.monitor h2{margin:4px 0 0}
+#time{color:#8ce5b5;font:900 23px monospace;margin-left:auto}
+.monitor button{background:#344744;color:white;border:1px solid #647371;box-shadow:none}
+#dish{width:100%;margin-top:12px}
+.dispatch{display:flex;gap:12px;justify-content:center;margin:15px 0}
+.dispatch button{font-size:14px;min-height:44px}
+.dispatch button:disabled{opacity:.55}
+.dispatch button:last-child{background:#156451;color:white;box-shadow:0 3px #153d30;border:none}
+.rail.veg button{background:linear-gradient(155deg,#afbbb7,#f6fbf8);border:4px solid #dfe6df;box-shadow:inset 1px 5px 9px #10231e55,0 2px 2px #38493d}
+.veg button span,.grill button span{background:#fffaf0;color:#433323;padding:3px 6px;border-radius:6px}
+.rail.grill button{background:repeating-linear-gradient(110deg,#352f2d 0 6px,#645550 7px 10px);border:1px solid #382f28}
+.rail.toast{background:linear-gradient(120deg,#db6b3e,#b8411b)}
+.rail.toast button{box-shadow:inset 0 7px #562e1f;background:#ffe5bd;padding-top:8px}
+.worktop{background:linear-gradient(120deg,#98a9a7,#e9efe9,#a0acab)}
+.half{border-radius:8px;background:repeating-linear-gradient(45deg,#fffefa,#fffefa 12px,#f8f2e7 13px 15px)}
+.rail .model{transition:transform .15s}.rail button:hover .model{transform:translateY(-3px)}
+@media(max-width:720px){.playing section.monitor{padding:7px;gap:5px}.monitor small{font-size:10px!important}.rail.veg button{border-width:2px}.rail button span{padding:1px}.dispatch{gap:6px}.dispatch button{font-size:12px;padding:6px}#time{font-size:17px}.playing main{padding:5px}.rail.toast button{padding-top:5px}.rail.veg{gap:4px}.playing .guide .paper{max-height:125px}}
+@media(max-width:720px){
+ body.playing main #game .guide .paper{max-height:clamp(56px,calc(100dvh - 720px),125px)}
+ body.playing main #game .station{gap:4px}
+ body.playing main #game .half .model{height:68px}
+ body.playing main #game .half{min-height:84px}
+ body.playing main #game .toast button{min-height:34px}
+ body.playing main #game .sauce .model{height:26px}
+ body.playing main #game .veg button{min-height:40px}
+ body.playing main #game .veg button .model{height:25px}
+ body.playing main #game .grill button{min-height:46px}
+ body.playing main #game .grill .model{height:24px}
+ body.playing main #game .dispatch{margin:8px 0}
+ body.playing main #game .monitor{margin-bottom:5px;padding-block:4px}
+ body.playing main #game .guide button{padding-block:4px}
+ body.playing main #game .toast button{padding-block:2px}
+ body.playing main #game .veg button .model{height:21px}
+ body.playing main #game .worktop{padding-block:2px}
+}
+.dose{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:6px;font-size:13px;font-weight:bold}
+.board.single{grid-template-columns:1fr}
+.kitchen .back{grid-template-columns:16fr 30fr 54fr}
+.kitchen .sauce{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kitchen .veg{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kitchen .veg button:nth-of-type(8){grid-row:2/4}
+.kitchen .grill{grid-template-columns:repeat(9,minmax(0,1fr))}
+.kitchen .rail button{min-width:0;overflow-wrap:anywhere}
+.kitchen .toast{grid-template-rows:auto}
+.kitchen .rail .model{max-width:100%}
+@media(max-width:850px){
+.kitchen .back{grid-template-columns:1fr 2fr}
+.kitchen .veg{grid-column:1/-1;grid-template-rows:repeat(2,1fr)}
+.kitchen .veg strong{display:none}
+.kitchen .veg button:nth-of-type(n+5){grid-row:1/3}
+.kitchen .grill{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kitchen .sauce button,.kitchen .toast button{flex-direction:column;font-size:11px}
+.kitchen .toast button{flex-direction:row}
+.kitchen .veg button{font-size:10px}
+.kitchen .rail button span{padding:1px}
+}
+@media(max-width:720px){
+.kitchen .veg{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row}
+.kitchen .veg button:nth-of-type(n){grid-row:auto}
+.kitchen .toast button{flex-direction:column;padding:4px 0 1px}
+.kitchen .toast button .model{height:20px}
+.kitchen .rail button span{font-size:clamp(9px,2.7vw,12px)}
+}
+@media(max-width:720px){
+ body.playing main #game .guide{position:static}
+ .playing .guide .paper{overscroll-behavior:contain}
+ body.playing main #game .dispatch{position:sticky;bottom:0;background:#f5efdf;padding:5px 0;margin:0;z-index:5}
+ .kitchen .rail button{touch-action:manipulation;min-height:44px!important}
+ .kitchen .grill{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .kitchen .grill button,.kitchen .sauce button{display:flex;flex-direction:row;gap:2px}
+ .kitchen .grill button .model,.kitchen .sauce button .model{max-width:28%;height:28px}
+ .kitchen .rail button span{font-size:11px;overflow-wrap:anywhere}
+ .kitchen .back{grid-template-columns:1fr 2.45fr}
+ .kitchen .sauce{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .playing .half{scroll-margin:20px}
+ #dish{width:100%;min-width:0;font-size:16px}
+ #feedback{font-size:12px}
+}

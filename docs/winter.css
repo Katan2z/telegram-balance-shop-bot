@@ -1,3 +1,10 @@
+#masterBoard{background:#fffcf4;color:#21453c;border-radius:20px;padding:14px;margin:12px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+#masterBoard button{background:#e2eee4;color:#21453c;border:none;padding:10px;border-radius:14px;font-weight:bold}
+#masterBoard>div{grid-column:1/-1;font-size:14px;max-height:180px;overflow:auto}
+#masterBoard>div>div{display:flex;gap:10px;justify-content:space-between;padding:10px 4px;border-top:1px solid #ebdfca}
+#masterBoard b{white-space:nowrap;align-self:center}
+#masterBoard .mine{background:#ffedbb}
+#masterDialog>button{padding:10px}
 body:has(#masterDialog[open]){overflow:hidden}
 #masterDialog{margin:auto;padding:0;width:min(100%,1400px);height:100dvh;max-width:100%;max-height:100%;border:0;background:#164940;color:white}
 #masterDialog[open]{display:flex;flex-direction:column}
