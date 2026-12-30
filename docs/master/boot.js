@@ -15,7 +15,7 @@ async function script(src) {
     if(!response.ok)throw Error()
     document.getElementById('recipes').textContent=JSON.stringify(await response.json())
     status.textContent=''
-    await script('game.js?v=2')
+    await script('game.js?v=3')
   }catch{
     status.textContent='Не удалось загрузить игру. '
     const retry=document.createElement('button')
@@ -24,5 +24,5 @@ async function script(src) {
     status.appendChild(retry)
     return
   }
-  try{await script('three.min.js');await script('kitchen3d.js?v=2')}catch{/* Keep the playable 2D view. */}
+  try{await script('three.min.js');await script('kitchen3d.js?v=3')}catch{/* Keep the playable 2D view. */}
 })()

@@ -18,7 +18,7 @@ const disk=(c,x,y,z,r,h)=>mesh(geometry('disc',()=>new T.CylinderGeometry(1,1,1,
 const box=(...args)=>mesh(geometry('box',()=>new T.BoxGeometry()),...args)
 const ring=(c,x,y,z,r)=>{const a=mesh(geometry('ring',()=>new T.TorusGeometry(1,.125,8,32)),c,x,y,z,r,r,r);a.rotation.x=Math.PI/2}
 function ingredient(item,y,icon,cap){
- const n=item.ingredient||item,qty=item.part||1,total=item.total||1
+ const n=item.ingredient||item,qty=amount(item),total=qty
  const g=group(n),c=color(n)
  if(n==='Тортилья'){
  disk('#f4cb84',0,y,0,1.38,.06)
@@ -122,7 +122,7 @@ draw=function(){
  if(hero){hero.innerHTML=img(['Булочка','Котлета Ангус','Сыр Чеддер','Салат Айсберг','Томат','Булочка'],'hero');return}
  if(!r)return
  const items=s.built||[]
- const half=pos=>items.filter(i=>i.side===pos).reduce((a,i)=>{if(i.part>1)a.pop();a.push(i);return a},[])
+ const half=pos=>items.filter(i=>i.side===pos)
  if(s.phase==='done'){
  const result=document.querySelector('article .stack,article .wrap')
  if(result)result.outerHTML=img(r.base?[r.base,...half('top'),...half('bottom')]:[...half('bottom'),...half('top').reverse()],r.base?'roll':'hero')
