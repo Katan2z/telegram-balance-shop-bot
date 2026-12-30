@@ -1,358 +1,427 @@
 {
-  "schema_version": "1.0",
-  "title": "Burger King — рецептуры бургеров и роллов",
-  "source_document": "Позиции в меню — ноябрь 2026.pdf",
-  "scope": {
-    "included": [
-      "бургеры",
-      "роллы/питы"
-    ],
-    "excluded": [
-      "острые позиции",
-      "позиции, не являющиеся бургерами или роллами"
-    ]
-  },
-  "important": "Это проверенная начальная выборка рецептур, а не полный каталог всех 136 страниц. Не добавляйте недостающие рецепты по догадке; расширяйте файл только по карточкам источника.",
   "recipes": [
-    {
-      "id": "a4_burger",
-      "name": "А4 Бургер",
-      "category": "burger",
-      "market": "Беларусь",
-      "source": {
-        "document": "Позиции в меню — ноябрь 2026.pdf",
-        "card": "А4 Бургер",
-        "page": 59,
-        "version": "Октябрь 2026"
-      },
-      "bread": "Булочка Гамбургер",
-      "assembly": {
-        "bottom": [
-          {
-            "ingredient": "Котлета Гамбургер",
-            "quantity": "1 шт"
-          },
-          {
-            "ingredient": "Кетчуп",
-            "quantity": "1 нажатие"
-          },
-          {
-            "ingredient": "Лук свежий (полукольца)",
-            "quantity": "3 г"
-          }
-        ],
-        "top": [
-          {
-            "ingredient": "Майонез",
-            "quantity": "2 нажатия"
-          },
-          {
-            "ingredient": "Салат Айсберг",
-            "quantity": "10 г"
-          },
-          {
-            "ingredient": "Сыр Чеддер",
-            "quantity": "1 ломтик"
-          }
-        ]
-      },
-      "notes": [
-        "Собирать, накрыв нижнюю часть верхней частью булочки."
-      ]
-    },
-    {
-      "id": "a4_chickenburger",
-      "name": "А4 Чикенбургер",
-      "category": "burger",
-      "market": "Беларусь",
-      "source": {
-        "document": "Позиции в меню — ноябрь 2026.pdf",
-        "card": "А4 Чикенбургер",
-        "page": 59,
-        "version": "Октябрь 2026"
-      },
-      "bread": "Булочка Гамбургер",
-      "assembly": {
-        "bottom": [
-          {
-            "ingredient": "Наггетсы",
-            "quantity": "3 шт"
-          },
-          {
-            "ingredient": "Кетчуп",
-            "quantity": "1 нажатие"
-          },
-          {
-            "ingredient": "Лук свежий (полукольца)",
-            "quantity": "3 г"
-          }
-        ],
-        "top": [
-          {
-            "ingredient": "Майонез",
-            "quantity": "2 нажатия"
-          },
-          {
-            "ingredient": "Салат Айсберг",
-            "quantity": "10 г"
-          },
-          {
-            "ingredient": "Сыр Чеддер",
-            "quantity": "1 ломтик"
-          }
-        ]
-      },
-      "notes": [
-        "Собирать, накрыв нижнюю часть верхней частью булочки."
-      ]
-    },
-    {
-      "id": "angus_parmigiano",
-      "name": "Ангус Пармеджано",
-      "category": "burger",
-      "market": "Россия",
-      "source": {
-        "document": "Позиции в меню — ноябрь 2026.pdf",
-        "card": "Ангус Пармеджано",
-        "page": 62,
-        "version": "Май 2026"
-      },
-      "bread": "Булочка с сыром Чеддер",
-      "assembly": {
-        "bottom": [
-          {
-            "ingredient": "Соус Пармезан",
-            "quantity": "2 нажатия"
-          },
-          {
-            "ingredient": "Котлета Ангус",
-            "quantity": "1 шт"
-          },
-          {
-            "ingredient": "Соус Пармезан",
-            "quantity": "1 нажатие"
-          },
-          {
-            "ingredient": "Лук хрустящий",
-            "quantity": "2 ложки (19,6 г)"
-          },
-          {
-            "ingredient": "Сыр Пармезан",
-            "quantity": "14 г"
-          }
-        ],
-        "top": [
-          {
-            "ingredient": "Соус Пармезан",
-            "quantity": "3 нажатия"
-          },
-          {
-            "ingredient": "Салат Айсберг",
-            "quantity": "14 г"
-          },
-          {
-            "ingredient": "Томат",
-            "quantity": "2 ломтика"
-          }
-        ]
-      },
-      "notes": [
-        "Острая версия исключена."
-      ]
-    },
-    {
-      "id": "angus_parmigiano_double",
-      "name": "Ангус Пармеджано Двойной",
-      "category": "burger",
-      "market": "Россия",
-      "source": {
-        "document": "Позиции в меню — ноябрь 2026.pdf",
-        "card": "Ангус Пармеджано Двойной",
-        "page": 60,
-        "version": "Май 2026"
-      },
-      "bread": "Булочка с сыром Чеддер",
-      "assembly": {
-        "bottom": [
-          {
-            "ingredient": "Соус Пармезан",
-            "quantity": "2 нажатия"
-          },
-          {
-            "ingredient": "Котлета Ангус",
-            "quantity": "1 шт"
-          },
-          {
-            "ingredient": "Соус Пармезан",
-            "quantity": "2 нажатия"
-          },
-          {
-            "ingredient": "Котлета Ангус",
-            "quantity": "1 шт"
-          },
-          {
-            "ingredient": "Соус Пармезан",
-            "quantity": "1 нажатие"
-          },
-          {
-            "ingredient": "Лук хрустящий",
-            "quantity": "2 ложки (19,6 г)"
-          },
-          {
-            "ingredient": "Сыр Пармезан",
-            "quantity": "14 г"
-          }
-        ],
-        "top": [
-          {
-            "ingredient": "Соус Пармезан",
-            "quantity": "3 нажатия"
-          },
-          {
-            "ingredient": "Салат Айсберг",
-            "quantity": "14 г"
-          },
-          {
-            "ingredient": "Томат",
-            "quantity": "2 ломтика"
-          }
-        ]
-      },
-      "notes": [
-        "Острая версия исключена."
-      ]
-    },
-    {
-      "id": "whopper_junior",
-      "name": "Воппер Джуниор",
-      "category": "burger",
-      "market": "Россия",
-      "source": {
-        "document": "Позиции в меню — ноябрь 2026.pdf",
-        "card": "Воппер Джуниор",
-        "page": 64,
-        "version": "Октябрь 2026"
-      },
-      "bread": "Булочка Гамбургер",
-      "assembly": {
-        "bottom": [
-          {
-            "ingredient": "Котлета Гамбургер",
-            "quantity": "1 шт"
-          },
-          {
-            "ingredient": "Огурцы маринованные",
-            "quantity": "1 ломтик"
-          },
-          {
-            "ingredient": "Кетчуп",
-            "quantity": "1 нажатие"
-          },
-          {
-            "ingredient": "Лук свежий (полукольца)",
-            "quantity": "3 г"
-          }
-        ],
-        "top": [
-          {
-            "ingredient": "Майонез",
-            "quantity": "2 нажатия"
-          },
-          {
-            "ingredient": "Салат Айсберг",
-            "quantity": "10 г"
-          },
-          {
-            "ingredient": "Томат",
-            "quantity": "1 ломтик"
-          }
-        ]
-      },
-      "notes": [
-        "Острая версия исключена."
-      ]
-    },
     {
       "id": "hamburger",
       "name": "Гамбургер",
+      "source": "Общий подвес на сэндвичи.pdf",
       "category": "burger",
-      "market": "Россия",
-      "source": {
-        "document": "Позиции в меню — ноябрь 2026.pdf",
-        "card": "Гамбургер",
-        "page": 65,
-        "version": "Октябрь 2026"
-      },
-      "bread": "Булочка Гамбургер",
       "assembly": {
+        "top": [],
         "bottom": [
           {
             "ingredient": "Котлета Гамбургер",
-            "quantity": "1 шт"
+            "quantity": "1 шт."
           },
           {
             "ingredient": "Огурцы маринованные",
-            "quantity": "1 ломтик"
+            "quantity": "1 шт."
           },
           {
             "ingredient": "Кетчуп",
-            "quantity": "1 нажатие"
+            "quantity": "1 наж."
           },
           {
             "ingredient": "Соус горчичный",
-            "quantity": "1 нажатие"
+            "quantity": "1 наж."
           },
           {
             "ingredient": "Лук свежий (полукольца)",
-            "quantity": "3 г"
+            "quantity": "2 пал."
           }
-        ],
-        "top": []
+        ]
       },
-      "notes": [
-        "В карточке верхняя часть булочки указана без ингредиентов.",
-        "Острая версия исключена."
-      ]
+      "bread": "Булочка Гамбургер"
     },
     {
-      "id": "chicken_pita_parmigiano",
-      "name": "Чикен Пита Пармеджано",
-      "category": "roll",
-      "market": "Россия",
-      "source": {
-        "document": "Позиции в меню — ноябрь 2026.pdf",
-        "card": "Чикен Пита Пармеджано",
-        "page": 129,
-        "version": "Ноябрь 2026"
+      "id": "cheese",
+      "name": "Чизбургер",
+      "source": "Общий подвес на сэндвичи.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [],
+        "bottom": [
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Кетчуп",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Соус горчичный",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
+          }
+        ]
       },
-      "base": "Тортилья",
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "double",
+      "name": "Чизбургер Двойной",
+      "source": "Общий подвес на сэндвичи.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [],
+        "bottom": [
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Кетчуп",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Кетчуп",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Соус горчичный",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "triple",
+      "name": "Чизбургер Тройной",
+      "source": "Общий подвес на сэндвичи.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [],
+        "bottom": [
+          {
+            "ingredient": "Кетчуп",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "3 шт."
+          },
+          {
+            "ingredient": "Кетчуп",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Соус горчичный",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "jr",
+      "name": "Воппер Джуниор",
+      "source": "Общий подвес на сэндвичи.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "1 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Кетчуп",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "chicken",
+      "name": "Чикенбургер",
+      "source": "Общий подвес на сэндвичи.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Куриная",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Кетчуп",
+            "quantity": "3 оборота"
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "caesar",
+      "name": "Цезарь Кинг",
+      "source": "Общий подвес на сэндвичи.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Цезарь",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "1 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Наггетсы",
+            "quantity": "3 шт."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "chpar",
+      "name": "Чикен Пармезан",
+      "source": "Общий подвес на сэндвичи.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Бургер",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "1 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Соус Пармезан",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Стрипсы",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
+          },
+          {
+            "ingredient": "Сыр Пармезан",
+            "quantity": "7 г"
+          }
+        ]
+      },
+      "bread": "Булочка Картофельная"
+    },
+    {
+      "id": "fish",
+      "name": "Фиш Бургер",
+      "source": "Общий подвес на сэндвичи.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Бургер",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Котлета Рыбная",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Картофельная"
+    },
+    {
+      "id": "big",
+      "name": "Биг Кинг Новый",
+      "source": "Общий подвес на сэндвичи.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Бургер",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "1 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус Бургер",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Картофельная"
+    },
+    {
+      "id": "ang",
+      "name": "Ангус Пармеджано",
+      "source": "Общий подвес на сэндвичи.pdf",
+      "category": "burger",
       "assembly": {
         "top": [
           {
             "ingredient": "Соус Пармезан",
-            "quantity": "3 нажатия"
+            "quantity": "3 наж."
           },
           {
             "ingredient": "Салат Айсберг",
-            "quantity": "14 г"
+            "quantity": "4 пал."
           },
           {
             "ingredient": "Томат",
-            "quantity": "1 ломтик"
+            "quantity": "2 шт."
           }
         ],
         "bottom": [
           {
             "ingredient": "Соус Пармезан",
-            "quantity": "2 нажатия"
+            "quantity": "2 наж."
           },
           {
-            "ingredient": "Котлета Куриная Гриль",
-            "quantity": "1 шт"
+            "ingredient": "Котлета Ангус",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус Пармезан",
+            "quantity": "1 наж."
           },
           {
             "ingredient": "Лук хрустящий",
-            "quantity": "2 ложки (19,6 г)"
+            "quantity": "19,6 г"
           },
           {
             "ingredient": "Сыр Пармезан",
@@ -360,214 +429,1361 @@
           }
         ]
       },
-      "notes": [
-        "Тортилью визуально разделить на верхнюю и нижнюю половины; после сборки сложить конвертом.",
-        "Неострая позиция."
-      ]
+      "bread": "Булочка с сыром Чеддер"
     },
     {
-      "id": "angus_pita_swedish",
-      "name": "Ангус Пита По-шведски",
-      "category": "roll",
-      "market": "Беларусь",
-      "source": {
-        "document": "Позиции в меню — ноябрь 2026.pdf",
-        "card": "Ангус Пита По-шведски",
-        "page": 132,
-        "version": "Ноябрь 2026"
-      },
-      "base": "Тортилья",
+      "id": "ang2",
+      "name": "Ангус Пармеджано Двойной",
+      "source": "Общий подвес на сэндвичи.pdf",
+      "category": "burger",
       "assembly": {
         "top": [
           {
-            "ingredient": "Соус Лесная брусника",
-            "quantity": "20 г"
+            "ingredient": "Соус Пармезан",
+            "quantity": "3 наж."
           },
           {
             "ingredient": "Салат Айсберг",
-            "quantity": "14 г"
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "2 шт."
           }
         ],
         "bottom": [
           {
-            "ingredient": "Соус 4 Сыра",
-            "quantity": "2 нажатия (20 г)"
+            "ingredient": "Соус Пармезан",
+            "quantity": "2 наж."
           },
           {
             "ingredient": "Котлета Ангус",
-            "quantity": "1 шт"
+            "quantity": "1 шт."
           },
           {
-            "ingredient": "Сыр Чеддер",
-            "quantity": "1 ломтик"
+            "ingredient": "Соус Пармезан",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Котлета Ангус",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус Пармезан",
+            "quantity": "1 наж."
           },
           {
             "ingredient": "Лук хрустящий",
-            "quantity": "2 ложки (19,6 г)"
+            "quantity": "19,6 г"
+          },
+          {
+            "ingredient": "Сыр Пармезан",
+            "quantity": "14 г"
           }
         ]
       },
-      "notes": [
-        "Тортилью разделить на верхнюю и нижнюю половины; сложить конвертом."
-      ]
+      "bread": "Булочка с сыром Чеддер"
     },
     {
-      "id": "angus_swedish",
-      "name": "Ангус По-шведски",
+      "id": "a4",
+      "name": "А4 Бургер",
+      "source": "Общий подвес на сэндвичи.pdf",
       "category": "burger",
-      "market": "Беларусь",
-      "source": {
-        "document": "Позиции в меню — ноябрь 2026.pdf",
-        "card": "Ангус По-шведски",
-        "page": 133,
-        "version": "Ноябрь 2026"
-      },
-      "bread": "Булочка с сыром Чеддер",
       "assembly": {
         "top": [
           {
-            "ingredient": "Соус Лесная брусника",
-            "quantity": "40 г (3 оборота)"
+            "ingredient": "Майонез",
+            "quantity": "2 наж."
           },
           {
             "ingredient": "Салат Айсберг",
-            "quantity": "14 г"
+            "quantity": "3 пал."
           }
         ],
         "bottom": [
           {
-            "ingredient": "Соус 4 Сыра",
-            "quantity": "2 нажатия (20 г)"
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
           },
           {
-            "ingredient": "Котлета Ангус",
-            "quantity": "1 шт"
+            "ingredient": "Кетчуп",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
           },
           {
             "ingredient": "Сыр Чеддер",
-            "quantity": "1 ломтик"
-          },
-          {
-            "ingredient": "Соус 4 Сыра",
-            "quantity": "1 нажатие (10 г)"
-          },
-          {
-            "ingredient": "Лук хрустящий",
-            "quantity": "2 ложки (19,6 г)"
+            "quantity": "1 шт."
           }
         ]
       },
-      "notes": [
-        "Острая версия отсутствует в карточке."
-      ]
+      "bread": "Булочка Гамбургер"
     },
     {
-      "id": "angus_swedish_double",
-      "name": "Ангус По-шведски Двойной",
+      "id": "a4c",
+      "name": "А4 Чикенбургер",
+      "source": "Общий подвес на сэндвичи.pdf",
       "category": "burger",
-      "market": "Беларусь",
-      "source": {
-        "document": "Позиции в меню — ноябрь 2026.pdf",
-        "card": "Ангус По-шведски Двойной",
-        "page": 134,
-        "version": "Ноябрь 2026"
-      },
-      "bread": "Булочка с сыром Чеддер",
       "assembly": {
         "top": [
           {
-            "ingredient": "Соус Лесная брусника",
-            "quantity": "40 г (3 оборота)"
+            "ingredient": "Майонез",
+            "quantity": "2 наж."
           },
           {
             "ingredient": "Салат Айсберг",
-            "quantity": "14 г"
+            "quantity": "3 пал."
           }
         ],
         "bottom": [
           {
-            "ingredient": "Соус 4 Сыра",
-            "quantity": "2 нажатия (20 г)"
+            "ingredient": "Наггетсы",
+            "quantity": "3 шт."
           },
           {
-            "ingredient": "Котлета Ангус",
-            "quantity": "1 шт"
+            "ingredient": "Кетчуп",
+            "quantity": "1 наж."
           },
           {
-            "ingredient": "Соус 4 Сыра",
-            "quantity": "2 нажатия (20 г)"
-          },
-          {
-            "ingredient": "Котлета Ангус",
-            "quantity": "1 шт"
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
           },
           {
             "ingredient": "Сыр Чеддер",
-            "quantity": "1 ломтик"
-          },
-          {
-            "ingredient": "Соус 4 Сыра",
-            "quantity": "1 нажатие (10 г)"
-          },
-          {
-            "ingredient": "Лук хрустящий",
-            "quantity": "2 ложки (19,6 г)"
+            "quantity": "1 шт."
           }
         ]
       },
-      "notes": [
-        "Двойная версия следует карточке Ангус По-шведски с изменениями для двойной котлеты."
-      ]
+      "bread": "Булочка Гамбургер"
     },
     {
-      "id": "swedish_burger",
-      "name": "Шведский Бургер",
+      "id": "w00",
+      "name": "Воппер",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
       "category": "burger",
-      "market": "Беларусь",
-      "source": {
-        "document": "Позиции в меню — ноябрь 2026.pdf",
-        "card": "Шведский Бургер",
-        "page": 136,
-        "version": "Ноябрь 2026"
-      },
-      "bread": "Булочка с сыром Чеддер",
       "assembly": {
         "top": [
           {
-            "ingredient": "Соус Лесная брусника",
-            "quantity": "40 г (3 оборота)"
-          },
-          {
-            "ingredient": "Лук хрустящий",
-            "quantity": "2 ложки (19,6 г)"
+            "ingredient": "Майонез",
+            "quantity": "3 наж."
           },
           {
             "ingredient": "Салат Айсберг",
-            "quantity": "10 г"
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "2 шт."
           }
         ],
         "bottom": [
-          {
-            "ingredient": "Сыр Чеддер",
-            "quantity": "2 ломтика"
-          },
           {
             "ingredient": "Котлета Воппер",
-            "quantity": "1 шт"
+            "quantity": "1 шт."
           },
           {
             "ingredient": "Огурцы маринованные",
-            "quantity": "4 ломтика"
+            "quantity": "4 шт."
           },
           {
-            "ingredient": "Соус 4 Сыра",
-            "quantity": "2 нажатия (20 г)"
+            "ingredient": "Соус по схеме",
+            "quantity": "2 наж.",
+            "alternative": "3 оборота"
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "4 пал."
           }
         ]
       },
-      "notes": [
-        "Порядок и распределение по половинам сохранены по карточке."
-      ]
+      "bread": "Булочка Воппер"
+    },
+    {
+      "id": "w01",
+      "name": "Воппер с сыром",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "3 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "2 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Воппер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "4 шт."
+          },
+          {
+            "ingredient": "Соус по схеме",
+            "quantity": "2 наж.",
+            "alternative": "3 оборота"
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "4 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Воппер"
+    },
+    {
+      "id": "w10",
+      "name": "Воппер Двойной",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "3 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "2 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Воппер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус по схеме",
+            "quantity": "2 наж.",
+            "alternative": "3 оборота"
+          },
+          {
+            "ingredient": "Котлета Воппер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "4 шт."
+          },
+          {
+            "ingredient": "Соус по схеме",
+            "quantity": "2 наж.",
+            "alternative": "3 оборота"
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "4 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Воппер"
+    },
+    {
+      "id": "w11",
+      "name": "Воппер Двойной с сыром",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "3 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "2 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Воппер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус по схеме",
+            "quantity": "2 наж.",
+            "alternative": "3 оборота"
+          },
+          {
+            "ingredient": "Котлета Воппер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "4 шт."
+          },
+          {
+            "ingredient": "Соус по схеме",
+            "quantity": "2 наж.",
+            "alternative": "3 оборота"
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "4 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Воппер"
+    },
+    {
+      "id": "cw00",
+      "name": "Воппер с курицей",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "3 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "2 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Куриная",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "4 шт."
+          },
+          {
+            "ingredient": "Соус по схеме",
+            "quantity": "2 наж.",
+            "alternative": "3 оборота"
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "4 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Воппер"
+    },
+    {
+      "id": "cw01",
+      "name": "Воппер с курицей с сыром",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "3 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "2 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Куриная",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "4 шт."
+          },
+          {
+            "ingredient": "Соус по схеме",
+            "quantity": "2 наж.",
+            "alternative": "3 оборота"
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "4 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Воппер"
+    },
+    {
+      "id": "cw10",
+      "name": "Воппер с курицей Двойной",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "3 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "2 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Куриная",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус по схеме",
+            "quantity": "2 наж.",
+            "alternative": "3 оборота"
+          },
+          {
+            "ingredient": "Котлета Воппер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "4 шт."
+          },
+          {
+            "ingredient": "Соус по схеме",
+            "quantity": "2 наж.",
+            "alternative": "3 оборота"
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "4 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Воппер"
+    },
+    {
+      "id": "cw11",
+      "name": "Воппер с курицей Двойной с сыром",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "3 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "2 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Куриная",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус по схеме",
+            "quantity": "2 наж.",
+            "alternative": "3 оборота"
+          },
+          {
+            "ingredient": "Котлета Воппер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "4 шт."
+          },
+          {
+            "ingredient": "Соус по схеме",
+            "quantity": "2 наж.",
+            "alternative": "3 оборота"
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "4 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Воппер"
+    },
+    {
+      "id": "Bch",
+      "name": "Крафт Чикенбургер",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Бургер",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Куриная",
+            "quantity": "1 шт."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "Bh",
+      "name": "Крафт Гамбургер",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [],
+        "bottom": [
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус Бургер",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "Gch",
+      "name": "Гриль Чикенбургер",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Гриль",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Куриная",
+            "quantity": "1 шт."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "Gh",
+      "name": "Гриль Гамбургер",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [],
+        "bottom": [
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус Гриль",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "fresh",
+      "name": "Фреш Гамбургер",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Бургер",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "1 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Соус Бургер",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "freshc",
+      "name": "Фреш Чикенбургер",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Пармезан",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Соус Пармезан",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Котлета Куриная",
+            "quantity": "1 шт."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "parc",
+      "name": "Пармеджано Чикенбургер",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Пармезан",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Куриная",
+            "quantity": "1 шт."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "parh",
+      "name": "Пармеджано Гамбургер",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [],
+        "bottom": [
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус Пармезан",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "cc",
+      "name": "Цезарь Чикенбургер",
+      "source": "Общий_подвес_на_Вопперы+маленькие_промо.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Цезарь",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Куриная",
+            "quantity": "1 шт."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "shaw",
+      "name": "Шавоппер",
+      "source": "Общий подвес на роллы.pdf",
+      "category": "roll",
+      "assembly": {
+        "bottom": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Соус по схеме",
+            "quantity": "2 наж.",
+            "alternative": "3 оборота"
+          },
+          {
+            "ingredient": "Лук хрустящий",
+            "quantity": "9,8 г"
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "1 шт."
+          }
+        ]
+      },
+      "base": "Тортилья"
+    },
+    {
+      "id": "shawc",
+      "name": "Шавоппер с курицей",
+      "source": "Общий подвес на роллы.pdf",
+      "category": "roll",
+      "assembly": {
+        "bottom": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Стрипсы",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Кетчуп",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Лук хрустящий",
+            "quantity": "9,8 г"
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "1 шт."
+          }
+        ]
+      },
+      "base": "Тортилья"
+    },
+    {
+      "id": "cr",
+      "name": "Цезарь Ролл",
+      "source": "Общий подвес на роллы.pdf",
+      "category": "roll",
+      "assembly": {
+        "bottom": [
+          {
+            "ingredient": "Соус Цезарь",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Стрипсы",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Сыр Пармезан",
+            "quantity": "7 г"
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "1 шт."
+          }
+        ]
+      },
+      "base": "Тортилья"
+    },
+    {
+      "id": "shr",
+      "name": "Шримп Ролл",
+      "source": "Общий подвес на роллы.pdf",
+      "category": "roll",
+      "assembly": {
+        "bottom": [
+          {
+            "ingredient": "Соус Бургер",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Креветки",
+            "quantity": "3 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          }
+        ]
+      },
+      "base": "Тортилья"
+    },
+    {
+      "id": "fr",
+      "name": "Фиш Ролл",
+      "source": "Общий подвес на роллы.pdf",
+      "category": "roll",
+      "assembly": {
+        "bottom": [
+          {
+            "ingredient": "Соус Бургер",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Котлета Рыбная (пополам)",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "3 пал."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          }
+        ]
+      },
+      "base": "Тортилья"
+    },
+    {
+      "id": "ap",
+      "name": "Ангус Пита Пармеджано",
+      "source": "Общий подвес на роллы.pdf",
+      "category": "pita",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Пармезан",
+            "quantity": "3 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "1 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Соус Пармезан",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Котлета Ангус",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Лук хрустящий",
+            "quantity": "19,6 г"
+          },
+          {
+            "ingredient": "Сыр Пармезан",
+            "quantity": "14 г"
+          }
+        ]
+      },
+      "base": "Тортилья"
+    },
+    {
+      "id": "cp",
+      "name": "Чикен Пита Пармеджано",
+      "source": "Общий подвес на роллы.pdf",
+      "category": "pita",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Пармезан",
+            "quantity": "3 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "1 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Соус Пармезан",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Котлета Куриная",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Лук хрустящий",
+            "quantity": "19,6 г"
+          },
+          {
+            "ingredient": "Сыр Пармезан",
+            "quantity": "14 г"
+          }
+        ]
+      },
+      "base": "Тортилья"
+    },
+    {
+      "id": "boxj",
+      "name": "Воппер Джуниор 4 сыра",
+      "source": "Подвес Бургер Бокс.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус 4 Сыра",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "1 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "boxh",
+      "name": "Чизбургер 4 сыра",
+      "source": "Подвес Бургер Бокс.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус 4 Сыра",
+            "quantity": "2 наж."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Лук свежий (полукольца)",
+            "quantity": "2 пал."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "boxc",
+      "name": "Чикенбургер 4 сыра",
+      "source": "Подвес Бургер Бокс.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус 4 Сыра",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Куриная",
+            "quantity": "1 шт."
+          }
+        ]
+      },
+      "bread": "Булочка Гамбургер"
+    },
+    {
+      "id": "mb",
+      "name": "Биг Кинг Белые грибы",
+      "source": "Подвесы Белые грибы Октбярь 2026.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Белые грибы",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "3 пал. (10 г)"
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "1 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус Белые грибы",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Котлета Гамбургер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "2 шт."
+          },
+          {
+            "ingredient": "Огурцы маринованные",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Лук хрустящий",
+            "quantity": "1 лож."
+          }
+        ]
+      },
+      "bread": "Булочка Картофельная"
+    },
+    {
+      "id": "ma",
+      "name": "Ангус Белые грибы",
+      "source": "Подвесы Белые грибы Октбярь 2026.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Белые грибы",
+            "quantity": "3 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал. (14 г)"
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "2 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Котлета Ангус",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус Белые грибы",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Грибы жареные",
+            "quantity": "2 лож."
+          }
+        ]
+      },
+      "bread": "Булочка с сыром Чеддер"
+    },
+    {
+      "id": "mad",
+      "name": "Ангус Белые грибы Двойной",
+      "source": "Подвесы Белые грибы Октбярь 2026.pdf",
+      "category": "burger",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Белые грибы",
+            "quantity": "3 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал. (14 г)"
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "2 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Котлета Ангус",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус Белые грибы",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Котлета Ангус",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Соус Белые грибы",
+            "quantity": "1 наж."
+          },
+          {
+            "ingredient": "Грибы жареные",
+            "quantity": "2 лож."
+          }
+        ]
+      },
+      "bread": "Булочка с сыром Чеддер"
+    },
+    {
+      "id": "mp",
+      "name": "Ангус Пита Белые грибы",
+      "source": "Подвесы Белые грибы Октбярь 2026.pdf",
+      "category": "pita",
+      "assembly": {
+        "top": [
+          {
+            "ingredient": "Соус Белые грибы",
+            "quantity": "3 наж."
+          },
+          {
+            "ingredient": "Салат Айсберг",
+            "quantity": "4 пал. (14 г)"
+          },
+          {
+            "ingredient": "Томат",
+            "quantity": "1 шт."
+          }
+        ],
+        "bottom": [
+          {
+            "ingredient": "Майонез",
+            "quantity": "2 наж."
+          },
+          {
+            "ingredient": "Котлета Ангус",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Сыр Чеддер",
+            "quantity": "1 шт."
+          },
+          {
+            "ingredient": "Грибы жареные",
+            "quantity": "2 лож."
+          }
+        ]
+      },
+      "base": "Тортилья"
+    },
+    {
+      "id": "royaln",
+      "name": "Роял Фри с наггетсами XXL",
+      "source": "Роял фри вставка Декабрь 2026.pdf",
+      "category": "fries",
+      "assembly": {
+        "bottom": [
+          {
+            "ingredient": "Картофель фри",
+            "quantity": "180 г"
+          },
+          {
+            "ingredient": "Соус Пармезан",
+            "quantity": "4 наж."
+          },
+          {
+            "ingredient": "Лук хрустящий",
+            "quantity": "2 лож."
+          },
+          {
+            "ingredient": "Наггетсы",
+            "quantity": "6 шт."
+          },
+          {
+            "ingredient": "Кетчуп",
+            "quantity": "10 г"
+          }
+        ]
+      }
+    },
+    {
+      "id": "royals",
+      "name": "Роял Фри по-шведски",
+      "source": "Роял фри вставка Декабрь 2026.pdf",
+      "category": "fries",
+      "assembly": {
+        "bottom": [
+          {
+            "ingredient": "Картофель фри",
+            "quantity": "180 г"
+          },
+          {
+            "ingredient": "Соус 4 Сыра",
+            "quantity": "4 наж."
+          },
+          {
+            "ingredient": "Лук хрустящий",
+            "quantity": "2 лож."
+          },
+          {
+            "ingredient": "Соус Лесная брусника",
+            "quantity": "40 г"
+          }
+        ]
+      }
     }
   ]
 }

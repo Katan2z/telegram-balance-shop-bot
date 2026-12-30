@@ -1,4 +1,6 @@
 import asyncio
+import re
+import json
 import os
 from datetime import datetime, timedelta, timezone
 from html import escape
@@ -533,7 +535,45 @@ async def monthly_reset_loop(bot: Bot):
             await asyncio.sleep(60)
 
 
+_score_lock = asyncio.Lock()
+
+
+def master_score(orders, perfect):
+    if not 0 <= perfect <= orders <= 9999 or orders == 0:
+        raise ValueError("Invalid series")
+    return 100 * orders + 25 * perfect + 10 * sum(min(i, 5) for i in range(orders))
+
+
+def publish_master_score(uid, orders, perfect):
+    points = master_score(orders, perfect)
+    profiles = db.request("GET", f"employee_profiles?activation_status=eq.active&telegram_id=eq.{int(uid)}&select=id&limit=1")
+    if not profiles:
+        return "Нужен активный профиль сотрудника."
+    key = "bk8master1-" + str(int(profiles[0]["id"]))
+    rows = db.request("GET", f"bot_settings?key=eq.{key}&select=value&limit=1")
+    if rows:
+        old = json.loads(rows[0]["value"])
+        if int(old["points"]) >= points:
+            return f"В рейтинге уже есть твой лучший результат: {old['points']}."
+    db.set_setting(key, json.dumps({"points": points, "orders": orders}))
+    return f"🍔 Рекорд опубликован: {points} очков. Таблица лидеров — на главной BK8 Staff."
+
+
 async def handle_payload(message, payload):
+    if payload.startswith("bm_"):
+        if message.chat.type != "private":
+            return True
+        match = re.fullmatch(r"bm_([1-9][0-9]{0,3})_([0-9]{1,4})", payload)
+        if not match or int(match[2]) > int(match[1]):
+            await answer(message, "Некорректный результат.")
+            return True
+        try:
+            async with _score_lock:
+                text = await asyncio.to_thread(publish_master_score, message.from_user.id, int(match[1]), int(match[2]))
+        except Exception:
+            text = "Не удалось обновить рейтинг. Повтори отправку из игры позже."
+        await answer(message, text, reply_markup=main_menu(message.from_user.id, True))
+        return True
     if payload == "app":
         await answer(message, "Нажми кнопку меню «Спасибки» рядом с полем ввода, чтобы открыть Mini App.", reply_markup=main_menu(message.from_user.id if message.from_user else None))
         return True

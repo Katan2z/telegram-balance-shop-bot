@@ -11,11 +11,11 @@ async function script(src) {
   const status=document.getElementById('warning')
   status.textContent='Готовим кухню…'
   try{
-    const response=await fetch('recipes.json',{signal:AbortSignal.timeout(12000)})
+    const response=await fetch('recipes.json?v=2',{signal:AbortSignal.timeout(12000)})
     if(!response.ok)throw Error()
     document.getElementById('recipes').textContent=JSON.stringify(await response.json())
     status.textContent=''
-    await script('game.js')
+    await script('game.js?v=2')
   }catch{
     status.textContent='Не удалось загрузить игру. '
     const retry=document.createElement('button')
@@ -24,5 +24,5 @@ async function script(src) {
     status.appendChild(retry)
     return
   }
-  try{await script('three.min.js');await script('kitchen3d.js')}catch{/* Keep the playable 2D view. */}
+  try{await script('three.min.js');await script('kitchen3d.js?v=2')}catch{/* Keep the playable 2D view. */}
 })()
